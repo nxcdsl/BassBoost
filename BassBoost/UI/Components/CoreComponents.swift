@@ -277,23 +277,34 @@ struct KnobView: View {
                 Canvas { context, canvasSize in
                     let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
                     let radius = min(canvasSize.width, canvasSize.height) / 2 - 19
-                    let start = Angle.degrees(135)
-                    let end = Angle.degrees(405)
-                    let activeEnd = Angle.degrees(135 + 270 * fraction)
+                    let start = Angle.degrees(135.0)
+                    let end = Angle.degrees(405.0)
+                    let activeEnd = Angle.degrees(135.0 + 270.0 * fraction)
+                    let tickCount = 20
+                    let activeTickIndex = Int((fraction * Double(tickCount)).rounded())
 
                     // Tick marks
-                    for i in 0 ... 20 {
-                        let a = (135.0 + 270.0 * Double(i) / 20.0) * Double.pi / 180
-                        let major = i % 5 == 0
-                        let inner = radius + 8
-                        let outer = radius + (major ? 16 : 12)
+                    for i in 0 ... tickCount {
+                        let angle: Double = (135.0 + 270.0 * Double(i) / Double(tickCount)) * Double.pi / 180.0
+                        let major: Bool = (i % 5 == 0)
+                        let inner: CGFloat = radius + 8.0
+                        let outer: CGFloat = radius + (major ? 16.0 : 12.0)
+                        let cosValue: CGFloat = CGFloat(cos(angle))
+                        let sinValue: CGFloat = CGFloat(sin(angle))
                         var tick = Path()
-                        tick.move(to: CGPoint(x: center.x + cos(a) * inner, y: center.y + sin(a) * inner))
-                        tick.addLine(to: CGPoint(x: center.x + cos(a) * outer, y: center.y + sin(a) * outer))
+                        tick.move(to: CGPoint(x: center.x + cosValue * inner, y: center.y + sinValue * inner))
+                        tick.addLine(to: CGPoint(x: center.x + cosValue * outer, y: center.y + sinValue * outer))
+                        let tickColor: Color
+                        if i <= activeTickIndex {
+                            tickColor = accent.opacity(major ? 0.9 : 0.55)
+                        } else {
+                            tickColor = Color.white.opacity(major ? 0.20 : 0.10)
+                        }
+                        let tickWidth: CGFloat = major ? 1.8 : 1.0
                         context.stroke(
                             tick,
-                            with: .color(i <= Int((fraction * 20).rounded()) ? accent.opacity(major ? 0.9 : 0.55) : Color.white.opacity(major ? 0.20 : 0.10)),
-                            style: StrokeStyle(lineWidth: major ? 1.8 : 1, lineCap: .round)
+                            with: .color(tickColor),
+                            style: StrokeStyle(lineWidth: tickWidth, lineCap: .round)
                         )
                     }
 
