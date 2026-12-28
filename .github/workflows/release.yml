@@ -38,10 +38,10 @@ jobs:
           if [ -d /Applications/Xcode_16.4.app ]; then sudo xcode-select -s /Applications/Xcode_16.4.app; fi
           xcodebuild -version
           curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
-          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen"
-          chmod +x "$RUNNER_TEMP/xcodegen/xcodegen"
-          echo "$RUNNER_TEMP/xcodegen" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/xcodegen/xcodegen" --version
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP/xcodegen-tool"
+          chmod +x "$RUNNER_TEMP/xcodegen-tool/xcodegen/bin/xcodegen"
+          echo "$RUNNER_TEMP/xcodegen-tool/xcodegen/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/xcodegen-tool/xcodegen/bin/xcodegen" --version
 
       - name: Generate Xcode project
         run: xcodegen generate
