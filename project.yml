@@ -49,6 +49,9 @@ targets:
         SWIFT_STRICT_CONCURRENCY: minimal
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        # libogg headers required by the vorbis binary framework's public headers.
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/BassBoost/Vendor/ogg/include"
+        USER_HEADER_SEARCH_PATHS: "$(SRCROOT)/BassBoost/Vendor/ogg/include"
       configs:
         Debug:
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"

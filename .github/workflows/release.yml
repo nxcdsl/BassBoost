@@ -1,0 +1,253 @@
+name: iOS Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SCHEME: BassBoost
+  PROJECT: BassBoost.xcodeproj
+
+jobs:
+  build-ios:
+    name: Build device archive & IPA (macOS)
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+      P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+      PROVISIONING_PROFILE_BASE64: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
+      PROVISIONING_PROFILE_SPECIFIER: ${{ secrets.PROVISIONING_PROFILE_SPECIFIER }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      EXPORT_METHOD: ${{ secrets.EXPORT_METHOD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode and install XcodeGen
+        run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_16.4.app ]; then sudo xcode-select -s /Applications/Xcode_16.4.app; fi
+          xcodebuild -version
+          brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build device archive and package IPA
+        run: |
+          set -euo pipefail
+          mkdir -p release build
+          XCODE_VERSION="$(xcodebuild -version | tr '\n' ' ')"
+          SIGNING_MODE="unsigned"
+          ARCHIVE_CMD=(xcodebuild archive
+            -project "$PROJECT"
+            -scheme "$SCHEME"
+            -configuration Release
+            -destination "generic/platform=iOS"
+            -archivePath build/BassBoost.xcarchive
+            -derivedDataPath build/DerivedData)
+
+          HAS_CERT=0
+          if [ -n "${BUILD_CERTIFICATE_BASE64:-}" ] && [ -n "${P12_PASSWORD:-}" ] && [ -n "${PROVISIONING_PROFILE_BASE64:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ]; then
+            HAS_CERT=1
+          fi
+
+          if [ "$HAS_CERT" = "1" ]; then
+            echo "Signing credentials found in repository secrets. Building signed archive."
+            KEYCHAIN_PATH="$RUNNER_TEMP/bassboost-signing.keychain-db"
+            KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+            CERT_PATH="$RUNNER_TEMP/distribution.p12"
+            PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
+            echo "$BUILD_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+            echo "$PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+
+            security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+            security import "$CERT_PATH" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+            security list-keychain -d user -s "$KEYCHAIN_PATH"
+            security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" || true
+
+            mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+            PROFILE_UUID="$(security cms -D -i "$PROFILE_PATH" | plutil -extract UUID raw - 2>/dev/null || true)"
+            PROFILE_NAME="$(security cms -D -i "$PROFILE_PATH" | plutil -extract Name raw - 2>/dev/null || true)"
+            if [ -z "$PROFILE_UUID" ]; then echo "Could not read UUID from provisioning profile"; exit 1; fi
+            cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+            SPECIFIER="${PROVISIONING_PROFILE_SPECIFIER:-$PROFILE_NAME}"
+            EXPORT_KIND="${EXPORT_METHOD:-development}"
+            echo "Using team $APPLE_TEAM_ID, export method $EXPORT_KIND"
+
+            set +e
+            "${ARCHIVE_CMD[@]}" \
+              CODE_SIGN_STYLE=Manual \
+              DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+              PROVISIONING_PROFILE_SPECIFIER="$SPECIFIER" \
+              > release/archive-build.log 2>&1
+            ARCHIVE_STATUS=$?
+            set -e
+            if [ "$ARCHIVE_STATUS" -eq 0 ]; then
+              cat > release/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>$EXPORT_KIND</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>compileBitcode</key><false/>
+            <key>stripSwiftSymbols</key><true/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.bassboost.app</key><string>$SPECIFIER</string>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+              set +e
+              xcodebuild -exportArchive \
+                -archivePath build/BassBoost.xcarchive \
+                -exportPath build/export \
+                -exportOptionsPlist release/ExportOptions.plist \
+                > release/export-build.log 2>&1
+              EXPORT_STATUS=$?
+              set -e
+              if [ "$EXPORT_STATUS" -eq 0 ] && [ -f build/export/BassBoost.ipa ]; then
+                cp build/export/BassBoost.ipa release/BassBoost-signed.ipa
+                SIGNING_MODE="signed"
+              else
+                echo "Signed export failed; falling back to unsigned packaging. See release/export-build.log" | tee -a release/archive-build.log
+                rm -f release/export-build.log
+              fi
+            else
+              echo "Signed archive failed; falling back to unsigned build. See release/archive-build.log"
+            fi
+          else
+            echo "No Apple signing credentials in repository secrets. Packaging an UNSIGNED IPA."
+          fi
+
+          if [ ! -f release/BassBoost-signed.ipa ]; then
+            SIGNING_MODE="unsigned"
+            if [ -f release/archive-build.log ]; then
+              cp release/archive-build.log release/archive-signed-failed.log
+            fi
+            rm -rf build/BassBoost.xcarchive build/Payload
+            set +e
+            "${ARCHIVE_CMD[@]}" \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              DEVELOPMENT_TEAM="" \
+              > release/archive-build.log 2>&1
+            UNSIGNED_ARCHIVE_STATUS=$?
+            set -e
+            if [ "$UNSIGNED_ARCHIVE_STATUS" -ne 0 ]; then
+              echo "Unsigned archive failed with status $UNSIGNED_ARCHIVE_STATUS"
+              tail -n 120 release/archive-build.log
+              exit 1
+            fi
+            mkdir -p build/Payload
+            cp -R build/BassBoost.xcarchive/Products/Applications/BassBoost.app build/Payload/
+            (cd build && zip -qry ../release/BassBoost-unsigned.ipa Payload)
+          fi
+
+          # dSYMs for crash symbolication.
+          if [ -d build/BassBoost.xcarchive/dSYMs ] && [ -n "$(ls -A build/BassBoost.xcarchive/dSYMs 2>/dev/null)" ]; then
+            (cd build/BassBoost.xcarchive && zip -qry "../../release/BassBoost-dSYMs.zip" dSYMs)
+          fi
+          rm -rf build/Payload
+
+          APP_PATH="build/BassBoost.xcarchive/Products/Applications/BassBoost.app"
+          APP_BUNDLE_ID="$(plutil -extract CFBundleIdentifier raw "$APP_PATH/Info.plist" 2>/dev/null || echo com.bassboost.app)"
+          APP_VERSION="$(plutil -extract CFBundleShortVersionString raw "$APP_PATH/Info.plist" 2>/dev/null || echo 1.0.0)"
+          APP_BUILD="$(plutil -extract CFBundleVersion raw "$APP_PATH/Info.plist" 2>/dev/null || echo 1)"
+          APP_ARCHS="$(lipo -archs "$APP_PATH/BassBoost" 2>/dev/null || echo unknown)"
+          if [ "$SIGNING_MODE" = "signed" ]; then
+            SIGN_INFO="$(codesign -dv --verbose=4 "$APP_PATH" 2>&1 | grep -E 'Authority|TeamIdentifier|Identifier=' || true)"
+            SIGN_STATE="Signed with the Apple certificate + provisioning profile supplied through repository secrets. Verify the profile includes your device UDID for development/ad-hoc installs."
+          else
+            SIGN_INFO="adhoc/no signature (CODE_SIGNING_ALLOWED=NO); not signed with an Apple Developer certificate"
+            SIGN_STATE="UNSIGNED. The IPA must be re-signed with your own Apple ID / certificate (Sideloadly, AltStore, Apple Configurator or iOS-AppGroup-Signer) before a physical iPhone or iPad will install it."
+          fi
+          IPA_FILE="$(ls release/BassBoost-*.ipa | head -n 1)"
+          IPA_SHA="$(shasum -a 256 "$IPA_FILE" | awk '{print $1}')"
+          IPA_SIZE="$(stat -f%z "$IPA_FILE")"
+
+          cat > release/build-status.md <<EOF
+          # Bass Boost — iOS Release Build Status
+
+          - **Workflow run:** $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          - **Commit:** $GITHUB_SHA
+          - **Ref:** $GITHUB_REF
+          - **Runner:** macOS ($(sw_vers -productVersion 2>/dev/null || echo macOS))
+          - **Xcode:** $XCODE_VERSION
+          - **App bundle:** $APP_BUNDLE_ID
+          - **Version / build:** $APP_VERSION ($APP_BUILD)
+          - **Architectures:** $APP_ARCHS
+          - **IPA artifact:** $(basename "$IPA_FILE")
+          - **IPA size:** $IPA_SIZE bytes
+          - **IPA SHA-256:** $IPA_SHA
+          - **Signing mode:** $SIGNING_MODE
+          - **Signing state:** $SIGN_STATE
+          - **Available Apple signing secrets:** $([ "$HAS_CERT" = "1" ] && echo "yes" || echo "no")
+
+          ## Signature details
+
+          \`\`\`
+          $SIGN_INFO
+          \`\`\`
+
+          ## Expected artifacts in this workflow run
+          - \`BassBoost-unsigned.ipa\` (always when signing is absent or signed export fails) or \`BassBoost-signed.ipa\`
+          - \`BassBoost-dSYMs.zip\` (when dSYMs were produced)
+          - \`archive-build.log\` and, for signed builds, \`export-build.log\`
+          - \`build-status.md\`
+          - \`BassBoost.xcarchive.zip\` (unsigned/signed archive for inspection, if uploaded)
+          EOF
+          cat release/build-status.md
+
+          # Keep a zipped archive for debugging, but do not fail the build if it is too large to zip.
+          (cd build && zip -qry ../release/BassBoost.xcarchive.zip BassBoost.xcarchive) || true
+
+      - name: Upload IPA and build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-release-ipa
+          if-no-files-found: warn
+          path: |
+            release/BassBoost-*.ipa
+            release/BassBoost-dSYMs.zip
+            release/BassBoost.xcarchive.zip
+            release/archive-build.log
+            release/archive-signed-failed.log
+            release/export-build.log
+            release/build-status.md
+
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          NOTES="docs/RELEASE_NOTES.md"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "Bass Boost ${TAG} — Maximum Visual Excursion Edition" \
+              --notes-file "$NOTES" \
+              release/BassBoost-*.ipa release/BassBoost-dSYMs.zip \
+              release/archive-build.log release/build-status.md \
+              docs/DSP_ALGORITHMS.md docs/PRESETS.md docs/TEST_REPORT.md \
+              docs/KNOWN_ISSUES.md docs/INSTALL.md README.md
+          else
+            gh release upload "$TAG" release/BassBoost-*.ipa release/BassBoost-dSYMs.zip release/archive-build.log release/build-status.md --clobber
+          fi
