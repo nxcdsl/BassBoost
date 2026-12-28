@@ -58,7 +58,7 @@ final class BassBoostAppTests: XCTestCase {
         to url: URL,
         metadata: TrackMetadata? = nil,
         chunkFrames: Int = 8192
-    ) throws -> URL {
+    ) async throws -> URL {
         let writer = try AudioFileWriter(
             finalURL: url,
             format: .wav,
@@ -75,7 +75,7 @@ final class BassBoostAppTests: XCTestCase {
             try writer.write(chunk)
             offset = end
         }
-        return try OfflineAudioService.waitForFinish(writer)
+        return try await writer.finish()
     }
 
     @discardableResult
@@ -87,7 +87,7 @@ final class BassBoostAppTests: XCTestCase {
         to url: URL,
         metadata: TrackMetadata? = nil,
         chunkFrames: Int = 8192
-    ) throws -> URL {
+    ) async throws -> URL {
         let writer = try AudioFileWriter(
             finalURL: url,
             format: format,
@@ -104,7 +104,7 @@ final class BassBoostAppTests: XCTestCase {
             ))
             offset = end
         }
-        return try OfflineAudioService.waitForFinish(writer)
+        return try await writer.finish()
     }
 
     private func fixtureURL(name: String, ext: String) -> URL? {
@@ -184,7 +184,7 @@ final class BassBoostAppTests: XCTestCase {
             comment: "Synthetic 45 Hz test material"
         )
         let sourceURL = dir.appendingPathComponent("source.m4a")
-        try writeEncoded(pcm, format: .m4a, sampleRate: sampleRate, bitrate: 128000, to: sourceURL, metadata: metadata)
+        try await writeEncoded(pcm, format: .m4a, sampleRate: sampleRate, bitrate: 128000, to: sourceURL, metadata: metadata)
         XCTAssertTrue(FileManager.default.fileExists(atPath: sourceURL.path))
         let sourceTrack = try AudioDecoder.inspect(url: sourceURL)
         XCTAssertEqual(sourceTrack.formatLabel, "M4A")
@@ -256,7 +256,7 @@ final class BassBoostAppTests: XCTestCase {
         let dir = try makeTemporaryDirectory("extreme")
         let sourceURL = dir.appendingPathComponent("source.wav")
         let pcm = makeTestSignal(seconds: 1.0, amplitude: 0.5)
-        try writeWAV(pcm, sampleRate: 44100, to: sourceURL)
+        try await writeWAV(pcm, sampleRate: 44100, to: sourceURL)
 
         var params = PresetLibrary.preset(id: "distortion-bass").parameters
         params.inputGainDB = 24
@@ -314,7 +314,7 @@ final class BassBoostAppTests: XCTestCase {
         // Use an M4A container with embedded tags as the metadata source: it is the
         // primary input format and AVFoundation reliably exposes its commonMetadata.
         let sourceURL = dir.appendingPathComponent("source48.m4a")
-        try writeEncoded(pcm, format: .m4a, sampleRate: sampleRate, bitrate: 128000, to: sourceURL, metadata: metadata)
+        try await writeEncoded(pcm, format: .m4a, sampleRate: sampleRate, bitrate: 128000, to: sourceURL, metadata: metadata)
         let sourceMeta = AudioMetadataService.extract(from: sourceURL)
         XCTAssertEqual(sourceMeta.title, "Lossless Probe", "M4A source title should be extracted before WAV/FLAC export")
 
@@ -387,7 +387,7 @@ final class BassBoostAppTests: XCTestCase {
         let sampleRate = 96000.0
         let pcm = makeTestSignal(seconds: 0.7, sampleRate: sampleRate)
         let sourceURL = dir.appendingPathComponent("source96.wav")
-        try writeWAV(pcm, sampleRate: sampleRate, to: sourceURL)
+        try await writeWAV(pcm, sampleRate: sampleRate, to: sourceURL)
         let outputURL = dir.appendingPathComponent("out96.wav")
         let result = try await OfflineAudioService.processFile(
             inputURL: sourceURL,
@@ -404,12 +404,12 @@ final class BassBoostAppTests: XCTestCase {
 
     // MARK: - Preview / A-B
 
-    func testPreviewPairIsFrameAlignedAndShowsLowBandGain() throws {
+    func testPreviewPairIsFrameAlignedAndShowsLowBandGain() async throws {
         let dir = try makeTemporaryDirectory("preview")
         let sampleRate = 44100.0
         let pcm = makeTestSignal(seconds: 8.0, sampleRate: sampleRate)
         let sourceURL = dir.appendingPathComponent("source.wav")
-        try writeWAV(pcm, sampleRate: sampleRate, to: sourceURL)
+        try await writeWAV(pcm, sampleRate: sampleRate, to: sourceURL)
 
         let pair = try OfflineAudioService.renderPreviewPair(
             inputURL: sourceURL,
@@ -444,7 +444,7 @@ final class BassBoostAppTests: XCTestCase {
         let seconds = 20.0
         let pcm = makeTestSignal(seconds: seconds, sampleRate: sampleRate, amplitude: 0.25)
         let sourceURL = dir.appendingPathComponent("long.wav")
-        try writeWAV(pcm, sampleRate: sampleRate, to: sourceURL)
+        try await writeWAV(pcm, sampleRate: sampleRate, to: sourceURL)
         let outputURL = dir.appendingPathComponent("long_processed.wav")
         var updates = 0
         let result = try await OfflineAudioService.processFile(
@@ -469,7 +469,7 @@ final class BassBoostAppTests: XCTestCase {
         let sampleRate = 44100.0
         let pcm = makeTestSignal(seconds: 30.0, sampleRate: sampleRate, amplitude: 0.25)
         let sourceURL = dir.appendingPathComponent("long.wav")
-        try writeWAV(pcm, sampleRate: sampleRate, to: sourceURL)
+        try await writeWAV(pcm, sampleRate: sampleRate, to: sourceURL)
         let outputURL = dir.appendingPathComponent("cancelled.m4a")
         let flag = CancellationFlag()
 
