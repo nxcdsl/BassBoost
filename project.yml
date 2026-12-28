@@ -49,9 +49,11 @@ targets:
         SWIFT_STRICT_CONCURRENCY: minimal
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
-        # libogg headers required by the vorbis binary framework's public headers.
-        HEADER_SEARCH_PATHS: "$(SRCROOT)/BassBoost/Vendor/ogg/include"
-        USER_HEADER_SEARCH_PATHS: "$(SRCROOT)/BassBoost/Vendor/ogg/include"
+        # libogg/libvorbis headers for the bridging header that declares the
+        # vorbis binary framework's C API (its bundled headers omit libogg).
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/BassBoost/Vendor/ogg/include $(SRCROOT)/BassBoost/Vendor/vorbis/include"
+        USER_HEADER_SEARCH_PATHS: "$(SRCROOT)/BassBoost/Vendor/ogg/include $(SRCROOT)/BassBoost/Vendor/vorbis/include"
+        SWIFT_OBJC_BRIDGING_HEADER: "$(SRCROOT)/BassBoost/Vendor/vorbis_bridge.h"
       configs:
         Debug:
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"
@@ -128,7 +130,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bassboost.app.tests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/BassBoost.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BassBoost"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/BassBoost.app/BassBoost"
         BUNDLE_LOADER: "$(TEST_HOST)"
         SWIFT_STRICT_CONCURRENCY: minimal
 

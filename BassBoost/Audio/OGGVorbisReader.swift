@@ -1,6 +1,5 @@
 import Foundation
 import BassBoostCore
-import vorbis
 
 private final class OGGDataSource {
     let data: Data

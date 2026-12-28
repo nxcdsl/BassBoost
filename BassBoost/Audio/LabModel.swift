@@ -89,7 +89,7 @@ final class ExcursionLabModel: ObservableObject {
     @Published private(set) var comparison: LabComparisonResult?
     @Published private(set) var isGenerating = false
     @Published var errorMessage: String?
-    @Published private(set) var selectedSchemeID: String?
+    @Published var selectedSchemeID: String?
     @Published private(set) var playingSchemeID: String?
     @Published private(set) var isPlaying = false
     @Published private(set) var playbackTime: Double = 0
