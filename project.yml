@@ -1,0 +1,150 @@
+name: BassBoost
+options:
+  bundleIdPrefix: com.bassboost
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  xcodeVersion: "15.0"
+
+packages:
+  BassBoostCore:
+    path: Packages/BassBoostCore
+  vorbis:
+    url: https://github.com/de4me/vorbis-package.git
+    exactVersion: 1.3.7
+
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    DEVELOPMENT_LANGUAGE: en
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+
+targets:
+  BassBoost:
+    type: application
+    platform: iOS
+    sources:
+      - path: BassBoost
+        excludes:
+          - Info.plist
+    dependencies:
+      - package: BassBoostCore
+        product: BassBoostCore
+      - package: vorbis
+        product: vorbis
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bassboost.app
+        PRODUCT_NAME: BassBoost
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: BassBoost/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_STRICT_CONCURRENCY: minimal
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+      configs:
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+        Release:
+          SWIFT_COMPILATION_MODE: wholemodule
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+    info:
+      path: BassBoost/Info.plist
+      properties:
+        CFBundleDisplayName: Bass Boost
+        CFBundleName: BassBoost
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDevelopmentRegion: en
+        CFBundlePackageType: APPL
+        LSRequiresIPhoneOS: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        "UISupportedInterfaceOrientations~ipad":
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes:
+          - audio
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Audio File
+            LSHandlerRank: Alternate
+            LSItemContentTypes:
+              - public.audio
+              - public.mp3
+              - public.mpeg-4-audio
+              - com.microsoft.waveform-audio
+              - public.aiff-audio
+              - org.xiph.flac
+              - org.xiph.ogg
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: org.xiph.ogg
+            UTTypeDescription: Ogg Vorbis Audio
+            UTTypeConformsTo:
+              - public.audio
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - ogg
+                - oga
+              public.mime-type:
+                - audio/ogg
+                - application/ogg
+          - UTTypeIdentifier: org.xiph.flac
+            UTTypeDescription: FLAC Audio
+            UTTypeConformsTo:
+              - public.audio
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - flac
+              public.mime-type:
+                - audio/flac
+
+  BassBoostTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: BassBoostTests
+    dependencies:
+      - target: BassBoost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bassboost.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/BassBoost.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/BassBoost"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        SWIFT_STRICT_CONCURRENCY: minimal
+
+schemes:
+  BassBoost:
+    build:
+      targets:
+        BassBoost: all
+        BassBoostTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - BassBoostTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
