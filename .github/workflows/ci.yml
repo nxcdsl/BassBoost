@@ -30,9 +30,13 @@ jobs:
           path: core-tests.log
 
   ios-test:
-    name: iOS Simulator Build + Tests
-    runs-on: macos-15-intel
+    name: iOS Simulator Build + Tests (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode and tool versions
@@ -73,7 +77,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-test-logs
+          name: ios-test-logs-${{ matrix.runner }}
           path: |
             ios-test.log
             build/TestResults.xcresult
