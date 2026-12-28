@@ -133,6 +133,8 @@ targets:
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/BassBoost.app/BassBoost"
         BUNDLE_LOADER: "$(TEST_HOST)"
         SWIFT_STRICT_CONCURRENCY: minimal
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/BassBoost/Vendor/ogg/include $(SRCROOT)/BassBoost/Vendor/vorbis/include"
+        USER_HEADER_SEARCH_PATHS: "$(SRCROOT)/BassBoost/Vendor/ogg/include $(SRCROOT)/BassBoost/Vendor/vorbis/include"
 
 schemes:
   BassBoost:
