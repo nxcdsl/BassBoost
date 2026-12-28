@@ -172,10 +172,18 @@ enum AudioMetadataService {
                 metadata.album = stringValue(item)
             case .commonIdentifierArtwork:
                 metadata.artworkData = item.dataValue
-            case .commonIdentifierComment:
-                metadata.comment = stringValue(item)
+            case .commonIdentifierDescription:
+                if metadata.comment == nil { metadata.comment = stringValue(item) }
             default:
                 break
+            }
+        }
+        // User comments live in the iTunes metadata namespace (`©com`), which
+        // AVFoundation does not surface through `commonMetadata`.
+        for item in asset.metadata {
+            guard let identifier = item.identifier else { continue }
+            if identifier == .iTunesMetadataUserComment {
+                metadata.comment = stringValue(item)
             }
         }
         return metadata

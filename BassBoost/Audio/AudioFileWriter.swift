@@ -112,7 +112,7 @@ final class AudioFileWriter: PCMStreamWriter {
             fileType,
             &description,
             nil,
-            kAudioFileFlags_EraseFile,
+            0,
             &ext
         )
         guard createStatus == noErr, let created = ext else {
@@ -256,7 +256,7 @@ final class AudioFileWriter: PCMStreamWriter {
         if let artist = metadata.artist, !artist.isEmpty { items.append(Self.textItem(.commonIdentifierArtist, artist)) }
         if let album = metadata.album, !album.isEmpty { items.append(Self.textItem(.commonIdentifierAlbumName, album)) }
         if let artwork = metadata.artworkData, !artwork.isEmpty { items.append(Self.dataItem(.commonIdentifierArtwork, artwork)) }
-        items.append(Self.textItem(.commonIdentifierComment, "Processed with Bass Boost · Maximum Visual Excursion Edition"))
+        items.append(Self.textItem(.iTunesMetadataUserComment, "Processed with Bass Boost · Maximum Visual Excursion Edition"))
 
         try? FileManager.default.removeItem(at: finalURL)
         session.outputURL = finalURL
@@ -374,7 +374,7 @@ enum FLACMetadata {
         let streamInfoWasLast = (firstHeader[0] & 0x80) != 0
         var newFirstHeader = firstHeader
         if streamInfoWasLast { newFirstHeader[0] &= 0x7F }
-        var blockHeader = Data([0x04 | (streamInfoWasLast ? 0x80 : 0x00)])
+        var blockHeader = Data([UInt8(0x04 | (streamInfoWasLast ? 0x80 : 0x00))])
         let n = commentData.count
         blockHeader.append(UInt8((n >> 16) & 0xFF))
         blockHeader.append(UInt8((n >> 8) & 0xFF))
@@ -390,7 +390,7 @@ enum FLACMetadata {
             try output.write(contentsOf: blockHeader)
             try output.write(contentsOf: commentData)
             while autoreleasepool(invoking: {
-                guard let chunk = try? input.read(upToCount: 1_048_576), let chunk, !chunk.isEmpty else { return false }
+                guard let chunk = try? input.read(upToCount: 1_048_576), !chunk.isEmpty else { return false }
                 try? output.write(contentsOf: chunk)
                 return true
             }) {}
