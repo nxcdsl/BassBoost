@@ -32,3 +32,4 @@ __pycache__/
 
 # Generated Xcode project (recreate with `xcodegen generate`)
 BassBoost.xcodeproj/
+.tmp-tool-results/
