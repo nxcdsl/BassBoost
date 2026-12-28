@@ -12,8 +12,8 @@ private final class OGGDataSource {
 }
 
 private let oggReadCallback: @convention(c) (
-    UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int, Int, UnsafeMutableRawPointer?
-) -> Int = { _, buffer, size, nmemb, source in
+    UnsafeMutableRawPointer?, Int, Int, UnsafeMutableRawPointer?
+) -> Int = { buffer, size, nmemb, source in
     guard let buffer, let source, size > 0, nmemb > 0 else { return 0 }
     let ds = Unmanaged<OGGDataSource>.fromOpaque(source).takeUnretainedValue()
     let requested = size * nmemb
