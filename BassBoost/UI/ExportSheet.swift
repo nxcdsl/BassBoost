@@ -229,7 +229,7 @@ struct ExportSheet: View {
                     .foregroundStyle(BBColor.textPrimary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                Text("\(result.format.title) · \(BBFormat.bytes(fileSize(result.url))) · \(String(format: "%.1f", result.durationSeconds)) s")
+                Text("\(result.format.title) · \(fileSize(result.url)) · \(String(format: "%.1f", result.durationSeconds)) s")
                     .font(.bbMono(10.5, weight: .medium))
                     .foregroundStyle(BBColor.textSecondary)
             }
