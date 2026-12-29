@@ -127,3 +127,18 @@ xcodebuild test -project BassBoost.xcodeproj -scheme BassBoost \
 ```
 
 CI executes the same commands on every push to `main` (`.github/workflows/ci.yml`). For an archive/IPA, push a `v*` tag or run `.github/workflows/release.yml` manually.
+---
+
+## 7. v1.1.0 中文化构建记录
+
+| 项目 | 结果 |
+|---|---|
+| 变更范围 | UI 文案、预设显示名/说明、实验室与波形标签、音频层错误信息中文化；`project.yml` 设置 `zh-Hans`、版本 `1.1.0 (2)` |
+| Swift 语法检查 | `BassBoost`、`BassBoostTests`、`BassBoostCore` 全部 Swift 源文件通过 `swiftc -frontend -parse` |
+| 核心 DSP 测试（Swift 6.0.3, Linux） | **23 / 23 通过**（DSP 数值算法与参数值未变） |
+| GitHub Actions `iOS Release`（run 52449337165） | **成功**：Xcode 16.4，arm64，`BassBoost-unsigned.ipa` 7,865,442 字节，SHA-256 `9a42cf3600067c75d6bd759d449fb36670aa527a0248a7545b03a88cd901a882` |
+| IPA 本地化核验 | `Info.plist`: `CFBundleDevelopmentRegion=zh-Hans`、`CFBundleShortVersionString=1.1.0`、`CFBundleVersion=2`；二进制内包含「最大冲程」「振膜实验室」「预设管理」「高级 DSP」「最大视觉冲程版」「小米音响 Pro」等中文字符串 |
+| 签名状态 | unsigned（仓库未配置 Apple 签名证书）；安装前需自签 |
+| iOS 模拟器 XCTest | 构建与测试任务在 CI 中继续独立执行；签名/归档成功不代表模拟器 XCTest 已全部通过，仍不声称其通过 |
+
+对应 Release: https://github.com/nxcdsl/BassBoost/releases/tag/v1.1.0
