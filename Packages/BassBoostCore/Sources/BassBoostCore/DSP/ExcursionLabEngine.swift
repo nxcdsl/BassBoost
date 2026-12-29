@@ -94,7 +94,7 @@ public struct LabComparisonResult: Codable, Equatable, Sendable {
     public let safetyNote: String
     public let metricNote: String
 
-    public static let noMeasurementNote = "Measured Excursion: not available. No microphone, laser or vibration sensor data was supplied; all values describe the digital signal only."
+    public static let noMeasurementNote = "实测振膜位移：不可用。未提供麦克风、激光或振动传感器数据；所有数值仅描述数字信号。"
 }
 
 public enum ExcursionLabEngine {
@@ -129,8 +129,8 @@ public enum ExcursionLabEngine {
         schemes.append(
             result(
                 id: "dry",
-                name: "Dry",
-                detail: "Unprocessed generator output",
+                name: "干声",
+                detail: "未经处理的信号发生器输出",
                 audio: dryAudio,
                 sampleRate: signal.sampleRate,
                 dryLowRMS: dryLow
@@ -158,8 +158,8 @@ public enum ExcursionLabEngine {
         schemes.append(
             result(
                 id: "eq",
-                name: "EQ Focus",
-                detail: "HPF + shelf + bell, no nonlinear or dynamic stages",
+                name: "EQ 聚焦",
+                detail: "仅 HPF + 低架 + Bell，不含非线性或动态阶段",
                 audio: eqAudio,
                 sampleRate: signal.sampleRate,
                 dryLowRMS: dryLow
@@ -183,8 +183,8 @@ public enum ExcursionLabEngine {
         schemes.append(
             result(
                 id: "harmonic",
-                name: "Harmonic Focus",
-                detail: "2f / 3f synthesis only, with subsonic guard",
+                name: "谐波聚焦",
+                detail: "仅 2f / 3f 谐波合成，并带次声防护",
                 audio: harmonicAudio,
                 sampleRate: signal.sampleRate,
                 dryLowRMS: dryLow
@@ -208,8 +208,8 @@ public enum ExcursionLabEngine {
         schemes.append(
             result(
                 id: "dynamics",
-                name: "Dynamics Focus",
-                detail: "Compressors, transient stage, soft clipper and limiter",
+                name: "动态聚焦",
+                detail: "压缩器、瞬态处理、软削波与限制器",
                 audio: dynamicsAudio,
                 sampleRate: signal.sampleRate,
                 dryLowRMS: dryLow
@@ -223,8 +223,8 @@ public enum ExcursionLabEngine {
         schemes.append(
             result(
                 id: "full",
-                name: "Full Chain",
-                detail: "\(preset.name) at \(Int((intensity * 100).rounded()))% intensity",
+                name: "完整处理链",
+                detail: "\(preset.name)，强度 \(Int((intensity * 100).rounded()))%",
                 audio: fullAudio,
                 sampleRate: signal.sampleRate,
                 dryLowRMS: dryLow
@@ -240,8 +240,8 @@ public enum ExcursionLabEngine {
             schemes: schemes,
             measuredExcursionMM: nil,
             measurementSource: "none",
-            safetyNote: "Short, faded test signal limited to \(String(format: "%.0f", SignalGenerator.maximumAmplitudeDBFS)) dBFS peak and \(String(format: "%.0f", SignalGenerator.maximumDurationSeconds)) seconds. Digital drive is not cone displacement.",
-            metricNote: "Relative Drive Level = processed 20–150 Hz RMS divided by the dry signal's low-band RMS. THD and harmonics are spectral estimates at the detected fundamental."
+            safetyNote: "短时、带淡入淡出的测试信号，峰值限制为 \(String(format: "%.0f", SignalGenerator.maximumAmplitudeDBFS)) dBFS，时长限制为 \(String(format: "%.0f", SignalGenerator.maximumDurationSeconds)) 秒。数字驱动量不等同于振膜位移。",
+            metricNote: "相对驱动电平 = 处理后 20–150 Hz RMS ÷ 干声低频段 RMS。THD 与谐波是在检测到的基频处进行的频谱估算。"
         )
     }
 

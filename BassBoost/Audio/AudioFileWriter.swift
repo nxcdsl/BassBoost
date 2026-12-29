@@ -116,7 +116,7 @@ final class AudioFileWriter: PCMStreamWriter {
             &ext
         )
         guard createStatus == noErr, let created = ext else {
-            throw AudioIOError.osStatus("Create \(format.title) encoder", createStatus)
+            throw AudioIOError.osStatus("创建 \(format.title) 编码器失败", createStatus)
         }
         extFile = created
 
@@ -130,7 +130,7 @@ final class AudioFileWriter: PCMStreamWriter {
             ExtAudioFileDispose(created)
             extFile = nil
             try? FileManager.default.removeItem(at: temporaryURL)
-            throw AudioIOError.osStatus("Set client format for \(format.title)", clientStatus)
+            throw AudioIOError.osStatus("设置 \(format.title) 客户端格式失败", clientStatus)
         }
         clientFormat = client
 
@@ -190,7 +190,7 @@ final class AudioFileWriter: PCMStreamWriter {
             }
         }
         if writeError != noErr {
-            throw AudioIOError.osStatus("Encode \(format.title)", writeError)
+            throw AudioIOError.osStatus("编码 \(format.title) 失败", writeError)
         }
     }
 
@@ -199,7 +199,7 @@ final class AudioFileWriter: PCMStreamWriter {
         self.extFile = nil
         let status = ExtAudioFileDispose(extFile)
         if status != noErr {
-            throw AudioIOError.osStatus("Finalize \(format.title)", status)
+            throw AudioIOError.osStatus("完成 \(format.title) 文件失败", status)
         }
     }
 
@@ -249,7 +249,7 @@ final class AudioFileWriter: PCMStreamWriter {
     private func remuxM4AWithMetadata(_ metadata: TrackMetadata) async throws {
         let asset = AVURLAsset(url: temporaryURL)
         guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetPassthrough) else {
-            throw AudioIOError.exportFailed("Passthrough exporter unavailable")
+            throw AudioIOError.exportFailed("直通导出器不可用")
         }
         var items: [AVMetadataItem] = []
         if let title = metadata.title, !title.isEmpty { items.append(Self.textItem(.commonIdentifierTitle, title)) }
@@ -272,7 +272,7 @@ final class AudioFileWriter: PCMStreamWriter {
                 case .cancelled:
                     continuation.resume(throwing: CancellationError())
                 default:
-                    continuation.resume(throwing: AudioIOError.exportFailed(session.error?.localizedDescription ?? "Unknown export error"))
+                    continuation.resume(throwing: AudioIOError.exportFailed(session.error?.localizedDescription ?? "未知导出错误"))
                 }
             }
         }
@@ -358,7 +358,7 @@ enum FLACMetadata {
         if let artist = metadata.artist, !artist.isEmpty { comments.append("ARTIST=\(artist)") }
         if let album = metadata.album, !album.isEmpty { comments.append("ALBUM=\(album)") }
         comments.append("COMMENT=Processed with Bass Boost · Maximum Visual Excursion Edition")
-        let vendor = "Bass Boost 1.0.0"
+        let vendor = "Bass Boost 1.1.0"
 
         var commentData = Data()
         let vendorBytes = Data(vendor.utf8)

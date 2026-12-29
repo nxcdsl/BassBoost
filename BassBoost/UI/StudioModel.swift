@@ -15,11 +15,11 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: return "Studio"
-        case .dsp: return "DSP"
-        case .lab: return "Lab"
-        case .presets: return "Presets"
-        case .batch: return "Batch"
+        case .home: return "工作台"
+        case .dsp: return "高级 DSP"
+        case .lab: return "振膜实验室"
+        case .presets: return "预设管理"
+        case .batch: return "批量处理"
         }
     }
 
@@ -224,22 +224,22 @@ final class StudioModel: ObservableObject {
                     openTrack(first)
                 }
             } catch {
-                alertMessage = "Import failed: \(error.localizedDescription)"
+                alertMessage = "导入失败：\(error.localizedDescription)"
             }
         }
     }
 
     func loadBundledDemo() {
         guard let url = Bundle.main.url(forResource: "Reference45", withExtension: "wav") else {
-            alertMessage = "The bundled 45 Hz reference clip is missing."
+            alertMessage = "内置的 45 Hz 参考音频缺失。"
             return
         }
         Task { @MainActor in
             do {
-                let track = try copyIntoImports(url, preferredName: "Bass Boost — 45 Hz Reference.wav")
+                let track = try copyIntoImports(url, preferredName: "Bass Boost — 45 Hz 参考音频.wav")
                 openTrack(track)
             } catch {
-                alertMessage = "Could not load reference clip: \(error.localizedDescription)"
+                alertMessage = "无法加载参考音频：\(error.localizedDescription)"
             }
         }
     }
@@ -257,7 +257,7 @@ final class StudioModel: ObservableObject {
         do {
             try FileManager.default.copyItem(at: source, to: destination)
         } catch {
-            throw AudioIOError.readerUnavailable("Could not copy file into the app: \(error.localizedDescription)")
+            throw AudioIOError.readerUnavailable("无法将文件复制到应用内：\(error.localizedDescription)")
         }
         do {
             var track = try AudioDecoder.inspect(url: destination)
@@ -315,7 +315,7 @@ final class StudioModel: ObservableObject {
                     guard let self, self.currentTrack?.id == trackID else { return }
                     self.isAnalyzing = false
                     if !(error is CancellationError), (error as? AudioIOError) != .cancelled {
-                        self.previewError = "Analysis failed: \(error.localizedDescription)"
+                        self.previewError = "分析失败：\(error.localizedDescription)"
                     }
                 }
             }
@@ -390,7 +390,7 @@ final class StudioModel: ObservableObject {
                         self.removePreviewFiles(oldURLs)
                     } catch {
                         self.player.unload()
-                        self.previewError = "Preview playback unavailable: \(error.localizedDescription)"
+                        self.previewError = "预览播放不可用：\(error.localizedDescription)"
                         self.isRenderingPreview = false
                         self.removePreviewFiles([pair.originalURL, pair.processedURL])
                         self.removePreviewFiles(oldURLs)
@@ -401,7 +401,7 @@ final class StudioModel: ObservableObject {
                     guard let self, generation == self.previewGeneration else { return }
                     self.isRenderingPreview = false
                     if !(error is CancellationError), (error as? AudioIOError) != .cancelled {
-                        self.previewError = "Preview render failed: \(error.localizedDescription)"
+                        self.previewError = "预览渲染失败：\(error.localizedDescription)"
                     }
                 }
             }
@@ -465,9 +465,9 @@ final class StudioModel: ObservableObject {
                     self.isExporting = false
                     self.exportCancelRequested = false
                     if let io = error as? AudioIOError, io == .cancelled {
-                        self.exportError = "Export cancelled. No partial file was kept."
+                        self.exportError = "导出已取消，未保留任何未完成文件。"
                     } else if error is CancellationError {
-                        self.exportError = "Export cancelled. No partial file was kept."
+                        self.exportError = "导出已取消，未保留任何未完成文件。"
                     } else {
                         self.exportError = error.localizedDescription
                     }
@@ -515,7 +515,7 @@ final class StudioModel: ObservableObject {
                     }
                 }
             } catch {
-                alertMessage = "Batch import failed: \(error.localizedDescription)"
+                alertMessage = "批量导入失败：\(error.localizedDescription)"
             }
         }
     }
@@ -611,7 +611,7 @@ final class StudioModel: ObservableObject {
                         guard let self, generation == self.batchGeneration else { return }
                         if let i = self.batchItems.firstIndex(where: { $0.id == work.id }) {
                             self.batchItems[i].status = cancelled ? .cancelled : .failed
-                            self.batchItems[i].errorMessage = cancelled ? "Cancelled" : error.localizedDescription
+                            self.batchItems[i].errorMessage = cancelled ? "已取消" : error.localizedDescription
                         }
                     }
                     if cancelled { break }

@@ -43,11 +43,11 @@ struct ExportSheet: View {
     private var sheetHeader: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("OFFLINE EXPORT")
+                Text("离线导出")
                     .font(.bbCaption(9))
                     .tracking(1.8)
                     .foregroundStyle(BBColor.textTertiary)
-                Text(studio.exportResult == nil ? "Render enhanced audio" : "Export complete")
+                Text(studio.exportResult == nil ? "渲染增强音频" : "导出完成")
                     .font(.bbTitle(23))
                     .foregroundStyle(BBColor.textPrimary)
             }
@@ -65,7 +65,7 @@ struct ExportSheet: View {
 
     private var sourceCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(eyebrow: "Source", title: "Input & voicing", trailing: studio.exportFormat.title)
+            SectionHeader(eyebrow: "源音频", title: "输入与音色", trailing: studio.exportFormat.title)
             if let track = studio.currentTrack {
                 HStack(spacing: 10) {
                     ZStack {
@@ -89,18 +89,18 @@ struct ExportSheet: View {
                 }
             }
             Divider().background(BBColor.stroke)
-            InfoRow(label: "Preset", value: studio.selectedPreset.name)
-            InfoRow(label: "Intensity", value: "\(Int(studio.intensity * 100))%" + (studio.isCustomized ? " · edited" : ""), valueColor: accent)
-            InfoRow(label: "45 Hz centre", value: String(format: "%.1f Hz", studio.parameters.bellFrequency), valueColor: BBColor.orange)
-            InfoRow(label: "Limiter ceiling", value: BBFormat.dbNumber(studio.parameters.limiter.ceilingDB) + " dBFS", valueColor: BBColor.green)
-            InfoRow(label: "Channel handling", value: "Stereo · source rate \(studio.currentTrack.map { String(format: "%.0f", $0.sampleRate) } ?? "—") Hz")
+            InfoRow(label: "预设", value: studio.selectedPreset.name)
+            InfoRow(label: "处理强度", value: "\(Int(studio.intensity * 100))%" + (studio.isCustomized ? " · 已编辑" : ""), valueColor: accent)
+            InfoRow(label: "45 Hz 中心频率", value: String(format: "%.1f Hz", studio.parameters.bellFrequency), valueColor: BBColor.orange)
+            InfoRow(label: "限制器上限", value: BBFormat.dbNumber(studio.parameters.limiter.ceilingDB) + " dBFS", valueColor: BBColor.green)
+            InfoRow(label: "声道处理", value: "立体声 · 源采样率 \(studio.currentTrack.map { String(format: "%.0f", $0.sampleRate) } ?? "—") Hz")
         }
         .glassCard(padding: 15)
     }
 
     private var formatCard: some View {
         VStack(alignment: .leading, spacing: 11) {
-            SectionHeader(eyebrow: "Output", title: "Format", trailing: studio.exportFormat.subtitle)
+            SectionHeader(eyebrow: "输出", title: "格式", trailing: studio.exportFormat.subtitle)
             HStack(spacing: 8) {
                 ForEach(ExportFormat.allCases) { format in
                     FormatOptionCard(format: format, selected: studio.exportFormat == format, accent: accent) {
@@ -113,7 +113,7 @@ struct ExportSheet: View {
             }
             if studio.exportFormat == .m4a {
                 HStack(spacing: 8) {
-                    Text("AAC bitrate")
+                    Text("AAC 码率")
                         .font(.bbBody(12))
                         .foregroundStyle(BBColor.textSecondary)
                     Spacer()
@@ -124,25 +124,25 @@ struct ExportSheet: View {
                         .disabled(studio.isExporting)
                     }
                 }
-                Text("M4A (AAC) is the primary compatibility format. After encoding, metadata is written by a lossless passthrough remux.")
+                Text("M4A (AAC) 是优先推荐的兼容格式。编码完成后，会通过无损直通重封装写入元数据。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
                     .fixedSize(horizontal: false, vertical: true)
             } else if studio.exportFormat == .wav {
-                Text("24-bit PCM WAV at the source sample rate. Title, artist, album and comment tags are appended as a RIFF LIST/INFO chunk.")
+                Text("源采样率的 24-bit PCM WAV。标题、艺术家、专辑和备注标签会写入 RIFF LIST/INFO 块。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("24-bit FLAC at the source sample rate. A VORBIS_COMMENT block carries title, artist, album and comment; embedded artwork is not written to FLAC.")
+                Text("源采样率的 24-bit FLAC。标题、艺术家、专辑和备注写入 VORBIS_COMMENT 块；FLAC 不写入内嵌封面。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            NoticeBanner(text: "The source file is never modified. Output is written to a temporary partial file and moved into Documents/Exports only after the encoder finishes.", icon: "folder", tint: BBColor.textSecondary)
+            NoticeBanner(text: "源文件永远不会被修改。输出先写入临时未完成文件，编码器完成后才会移入 Documents/Exports。", icon: "folder", tint: BBColor.textSecondary)
         }
         .glassCard(padding: 15)
     }
@@ -150,13 +150,13 @@ struct ExportSheet: View {
     private var chainCard: some View {
         let p = studio.parameters
         return VStack(alignment: .leading, spacing: 9) {
-            SectionHeader(eyebrow: "Render Chain", title: "What will be applied", trailing: "FLOAT32 DSP")
-            InfoRow(label: "EQ", value: String(format: "HPF %.0f · shelf %.0f Hz %@ dB · bell %.1f Hz %@ dB Q %.2f", p.highPassEnabled ? p.highPassFrequency : 0, p.lowShelfFrequency, BBFormat.dbNumber(p.lowShelfGainDB), p.bellFrequency, BBFormat.dbNumber(p.bellGainDB), p.bellQ))
-            InfoRow(label: "Low-band waveform", value: "\(p.waveformMode.title) · drive \(String(format: "%.2f", p.waveformDrive)) · mix \(BBFormat.percent(p.waveformMix * 100))")
-            InfoRow(label: "Harmonics", value: String(format: "H2 %.2f · H3 %.2f · mix %.0f%%", p.harmonic2Amount, p.harmonic3Amount, p.harmonicMix * 100))
-            InfoRow(label: "Dynamics", value: String(format: "Full %.1f:1 · low-band %@ · transient %+.2f", p.compressor.ratio, p.multibandEnabled ? "on" : "off", p.transientAmount))
-            InfoRow(label: "Soft clip", value: p.softClipEnabled ? String(format: "%@ dB · mix %.0f%%", BBFormat.dbNumber(p.softClipDriveDB), p.softClipMix * 100) : "Off")
-            InfoRow(label: "Peak protection", value: String(format: "4× true-peak limiter · ceiling %@ dBFS", BBFormat.dbNumber(p.limiter.ceilingDB)), valueColor: BBColor.green)
+            SectionHeader(eyebrow: "渲染链", title: "将应用的处理", trailing: "FLOAT32 DSP")
+            InfoRow(label: "EQ", value: String(format: "HPF %.0f · 低架 %.0f Hz %@ dB · Bell %.1f Hz %@ dB Q %.2f", p.highPassEnabled ? p.highPassFrequency : 0, p.lowShelfFrequency, BBFormat.dbNumber(p.lowShelfGainDB), p.bellFrequency, BBFormat.dbNumber(p.bellGainDB), p.bellQ))
+            InfoRow(label: "低频段波形", value: "\(p.waveformMode.title) · 驱动 \(String(format: "%.2f", p.waveformDrive)) · 混合 \(BBFormat.percent(p.waveformMix * 100))")
+            InfoRow(label: "谐波", value: String(format: "H2 %.2f · H3 %.2f · 混合 %.0f%%", p.harmonic2Amount, p.harmonic3Amount, p.harmonicMix * 100))
+            InfoRow(label: "动态处理", value: String(format: "全频段 %.1f:1 · 低频段 %@ · 瞬态 %+.2f", p.compressor.ratio, p.multibandEnabled ? "开" : "关", p.transientAmount))
+            InfoRow(label: "软削波", value: p.softClipEnabled ? String(format: "%@ dB · 混合 %.0f%%", BBFormat.dbNumber(p.softClipDriveDB), p.softClipMix * 100) : "关闭")
+            InfoRow(label: "峰值保护", value: String(format: "4× 真峰值限制器 · 上限 %@ dBFS", BBFormat.dbNumber(p.limiter.ceilingDB)), valueColor: BBColor.green)
         }
         .glassCard(padding: 15)
     }
@@ -168,7 +168,7 @@ struct ExportSheet: View {
                     HStack {
                         HStack(spacing: 7) {
                             ProgressView().tint(accent).scaleEffect(0.85)
-                            Text(studio.exportCancelRequested ? "Cancelling…" : studio.exportStage.rawValue)
+                            Text(studio.exportCancelRequested ? "正在取消…" : studio.exportStage.rawValue)
                                 .font(.bbHeading(13))
                                 .foregroundStyle(BBColor.textPrimary)
                         }
@@ -179,7 +179,7 @@ struct ExportSheet: View {
                     }
                     ProgressView(value: studio.exportProgress)
                         .tint(accent)
-                    Text("Chunked pipeline: decode → analyse → EQ → waveform → harmonics → dynamics → limiter → encode. The UI stays responsive and the job can be cancelled safely.")
+                    Text("分块处理链：解码 → 分析 → EQ → 波形 → 谐波 → 动态 → 限制器 → 编码。界面保持响应，任务可安全取消。")
                         .font(.bbBody(11))
                         .foregroundStyle(BBColor.textSecondary)
                         .lineSpacing(2)
@@ -192,7 +192,7 @@ struct ExportSheet: View {
                 Button {
                     studio.cancelExport()
                 } label: {
-                    Label(studio.exportCancelRequested ? "Cancelling…" : "Cancel export", systemImage: "stop.circle")
+                    Label(studio.exportCancelRequested ? "正在取消…" : "取消导出", systemImage: "stop.circle")
                 }
                 .buttonStyle(PressureButtonStyle(tint: BBColor.red, prominent: false))
                 .disabled(studio.exportCancelRequested)
@@ -200,7 +200,7 @@ struct ExportSheet: View {
                 Button {
                     studio.startExport()
                 } label: {
-                    Label("Start export · \(studio.exportFormat.title)", systemImage: "square.and.arrow.up")
+                    Label("开始导出 · \(studio.exportFormat.title)", systemImage: "square.and.arrow.up")
                 }
                 .buttonStyle(PressureButtonStyle(tint: accent, prominent: true))
                 .disabled(studio.currentTrack == nil)
@@ -229,29 +229,29 @@ struct ExportSheet: View {
                     .foregroundStyle(BBColor.textPrimary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
-                Text("\(result.format.title) · \(fileSize(result.url)) · \(String(format: "%.1f", result.durationSeconds)) s")
+                Text("\(result.format.title) · \(fileSize(result.url)) · \(String(format: "%.1f", result.durationSeconds)) 秒")
                     .font(.bbMono(10.5, weight: .medium))
                     .foregroundStyle(BBColor.textSecondary)
             }
 
             VStack(alignment: .leading, spacing: 9) {
-                SectionHeader(eyebrow: "Digital Check · Whole File", title: "Input → output", trailing: String(format: "%.1f s render", result.processingSeconds))
-                InfoRow(label: "Low-band RMS", value: "\(BBFormat.dbNumber(result.before.lowBandEnergyDBFS)) → \(BBFormat.dbNumber(result.after.lowBandEnergyDBFS)) dBFS", valueColor: accent)
-                InfoRow(label: "Full RMS", value: "\(BBFormat.dbNumber(result.before.rmsDBFS)) → \(BBFormat.dbNumber(result.after.rmsDBFS)) dBFS")
-                InfoRow(label: "Sample peak", value: "\(BBFormat.dbNumber(result.before.peakDBFS)) → \(BBFormat.dbNumber(result.after.peakDBFS)) dBFS")
-                InfoRow(label: "True peak estimate", value: "\(BBFormat.dbNumber(result.before.truePeakEstimateDBFS)) → \(BBFormat.dbNumber(result.after.truePeakEstimateDBFS)) dBFS", valueColor: BBColor.green)
-                InfoRow(label: "Crest factor", value: "\(BBFormat.dbNumber(result.before.crestFactorDB)) → \(BBFormat.dbNumber(result.after.crestFactorDB)) dB")
-                InfoRow(label: "THD estimate", value: "\(BBFormat.percent(result.before.thdEstimatePercent, digits: 1)) → \(BBFormat.percent(result.after.thdEstimatePercent, digits: 1))")
-                InfoRow(label: "Metadata", value: result.metadataPreserved ? "Carried over where present" : "Not embedded for this file", valueColor: result.metadataPreserved ? BBColor.green : BBColor.amber)
+                SectionHeader(eyebrow: "数字检查 · 整文件", title: "输入 → 输出", trailing: String(format: "渲染 %.1f 秒", result.processingSeconds))
+                InfoRow(label: "低频段 RMS", value: "\(BBFormat.dbNumber(result.before.lowBandEnergyDBFS)) → \(BBFormat.dbNumber(result.after.lowBandEnergyDBFS)) dBFS", valueColor: accent)
+                InfoRow(label: "全频段 RMS", value: "\(BBFormat.dbNumber(result.before.rmsDBFS)) → \(BBFormat.dbNumber(result.after.rmsDBFS)) dBFS")
+                InfoRow(label: "采样峰值", value: "\(BBFormat.dbNumber(result.before.peakDBFS)) → \(BBFormat.dbNumber(result.after.peakDBFS)) dBFS")
+                InfoRow(label: "真峰值估算", value: "\(BBFormat.dbNumber(result.before.truePeakEstimateDBFS)) → \(BBFormat.dbNumber(result.after.truePeakEstimateDBFS)) dBFS", valueColor: BBColor.green)
+                InfoRow(label: "波峰因数", value: "\(BBFormat.dbNumber(result.before.crestFactorDB)) → \(BBFormat.dbNumber(result.after.crestFactorDB)) dB")
+                InfoRow(label: "THD 估算", value: "\(BBFormat.percent(result.before.thdEstimatePercent, digits: 1)) → \(BBFormat.percent(result.after.thdEstimatePercent, digits: 1))")
+                InfoRow(label: "元数据", value: result.metadataPreserved ? "已有元数据已保留" : "此文件未嵌入元数据", valueColor: result.metadataPreserved ? BBColor.green : BBColor.amber)
             }
             .padding(13)
             .background(BBColor.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(BBColor.stroke, lineWidth: 0.9))
 
-            NoticeBanner(text: "Saved in Documents/Exports (Files app → On My iPhone → Bass Boost). These are digital signal figures only; no real cone displacement was measured.", icon: "folder", tint: BBColor.textSecondary)
+            NoticeBanner(text: "保存在 Documents/Exports（文件 App → 我的 iPhone → Bass Boost）。这些只是数字信号指标，未测量真实振膜位移。", icon: "folder", tint: BBColor.textSecondary)
 
             ShareLink(item: result.url) {
-                Label("Share or save \(result.format.title)", systemImage: "square.and.arrow.up")
+                Label("分享或保存 \(result.format.title)", systemImage: "square.and.arrow.up")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(PressureButtonStyle(tint: accent, prominent: true))
@@ -260,13 +260,13 @@ struct ExportSheet: View {
                 Button {
                     studio.clearExportResult()
                 } label: {
-                    Label("Export again", systemImage: "arrow.clockwise")
+                    Label("再次导出", systemImage: "arrow.clockwise")
                 }
                 .buttonStyle(PressureButtonStyle(tint: BBColor.electric, prominent: false))
                 Button {
                     dismiss()
                 } label: {
-                    Text("Done")
+                    Text("完成")
                 }
                 .buttonStyle(PressureButtonStyle(tint: BBColor.textSecondary, prominent: false))
             }

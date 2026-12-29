@@ -40,7 +40,7 @@ public struct BassPreset: Codable, Equatable, Identifiable, Sendable {
 }
 
 public enum PresetLibrary {
-    public static let targetDeviceName = "Xiaomi Sound Pro / Xiaomi Sound Party (50 W)"
+    public static let targetDeviceName = "小米音响 Pro / Xiaomi Sound Party（50 W）"
     public static let defaultCenterFrequency = 45.0
     public static let centerFrequencyRange = 30.0 ... 80.0
 
@@ -48,10 +48,10 @@ public enum PresetLibrary {
         BassPreset(
             id: "deep-bass",
             number: "01",
-            name: "Deep Bass",
-            tagline: "Natural low-end weight",
-            description: "A restrained 45 Hz bell and gentle low shelf add body without changing the character of the original mix. The subsonic guard stays at 28 Hz and dynamics are lightly active.",
-            note: "Everyday listening baseline. Low harmonic content, low crest-factor impact.",
+            name: "深邃低音",
+            tagline: "自然低频量感",
+            description: "克制的 45 Hz Bell 与温和低架滤波增加低频厚度，同时尽量不改变原混音的性格。次声防护保持在 28 Hz，动态处理轻度介入。",
+            note: "日常聆听的基准预设。谐波含量低，对波峰因数影响小。",
             accent: "violet",
             parameters: DSPParameters(
                 inputGainDB: 0,
@@ -95,10 +95,10 @@ public enum PresetLibrary {
         BassPreset(
             id: "extreme-bass",
             number: "02",
-            name: "Extreme Bass",
-            tagline: "Aggressive 45 Hz drive",
-            description: "A strong 45 Hz bell, soft saturation and low-band compression work together to increase sustained low-frequency energy. Harmonic excitation and a soft clipper add density above the fundamental.",
-            note: "High low-band drive. Start at 70–80% intensity and watch for audible strain at loud playback levels.",
+            name: "极限低音",
+            tagline: "激进的 45 Hz 驱动",
+            description: "强力的 45 Hz Bell、软饱和与低频段压缩协同工作，提升持续低频能量。谐波激励与软削波为基频之上增加密度。",
+            note: "低频段驱动较强。建议从 70–80% 强度开始，在大音量播放时留意可闻的失真或吃力感。",
             accent: "orange",
             parameters: DSPParameters(
                 inputGainDB: 0,
@@ -142,10 +142,10 @@ public enum PresetLibrary {
         BassPreset(
             id: "maximum-excursion",
             number: "03",
-            name: "Maximum Excursion",
-            tagline: "Maximum Visual Excursion",
-            description: "The core preset. Focuses drive at 45 Hz, reinforces low-band RMS with soft saturation and dual-stage compression, adds controlled 2nd/3rd harmonics, tightens transients and protects the output with a true-peak limiter at -1.2 dBFS.",
-            note: "Objective: visible cone motion within the speaker's own limits — not maximum loudness. No boost below 28 Hz; digital metrics are not a measurement of cone displacement.",
+            name: "最大冲程",
+            tagline: "最大视觉冲程",
+            description: "核心预设。将驱动集中在 45 Hz，通过软饱和与双级压缩强化低频段 RMS，加入受控的 2 次/3 次谐波，收紧瞬态，并用 −1.2 dBFS 的真峰值限制器保护输出。",
+            note: "目标是在音箱自身允许范围内获得明显的振膜运动——而非最大响度。不提升 28 Hz 以下信号；数字指标不等同于振膜位移测量值。",
             accent: "electric",
             parameters: DSPParameters(
                 inputGainDB: 0,
@@ -189,10 +189,10 @@ public enum PresetLibrary {
         BassPreset(
             id: "harmonic-bass",
             number: "04",
-            name: "Harmonic Bass",
-            tagline: "2f / 3f harmonic content",
-            description: "Bypasses saturation and concentrates on a synthesised harmonic layer. 90 Hz (2f) and 135 Hz (3f) are generated from the low band so the ear and speaker receive added harmonic structure around the 45 Hz fundamental.",
-            note: "For studying harmonic distribution. Perceived bass may be stronger at lower SPL even when the fundamental RMS is unchanged.",
+            name: "谐波低音",
+            tagline: "2f / 3f 谐波成分",
+            description: "绕过饱和处理，专注于合成谐波层。从低频段生成 90 Hz（2f）与 135 Hz（3f），让人耳与音箱在 45 Hz 基频附近获得额外的谐波结构。",
+            note: "用于研究谐波分布。即使基频 RMS 不变，较低声压级下也可能获得更强的低频听感。",
             accent: "cyan",
             parameters: DSPParameters(
                 inputGainDB: 0,
@@ -236,10 +236,10 @@ public enum PresetLibrary {
         BassPreset(
             id: "punchy-bass",
             number: "05",
-            name: "Punchy Bass",
-            tagline: "Fast attack, controlled tail",
-            description: "A faster, slightly higher bell at 55 Hz plus a 3 ms compressor attack and strong transient emphasis deliver a short, forceful low-end envelope rather than sustained pressure.",
-            note: "Optimised for kick attack and rhythmic definition. Lower sustained RMS than Maximum Excursion by design.",
+            name: "冲击低音",
+            tagline: "快速起音，受控尾音",
+            description: "更快速、中心略高的 55 Hz Bell，配合 3 ms 压缩启动与强瞬态强调，带来短促有力的低频包络，而非持续压迫感。",
+            note: "针对底鼓起音与节奏清晰度优化。持续 RMS 按设计低于「最大冲程」预设。",
             accent: "amber",
             parameters: DSPParameters(
                 inputGainDB: 0,
@@ -283,10 +283,10 @@ public enum PresetLibrary {
         BassPreset(
             id: "distortion-bass",
             number: "06",
-            name: "Distortion Bass",
-            tagline: "Special-effect saturation",
-            description: "An asymmetric waveshaper and high-drive soft clipper intentionally colour the low end. Use it as an effect: strong 2nd/3rd harmonic content, obvious wave shaping and a compressed, aggressive character.",
-            note: "Special effect, not a transparent bass enhancer. Can be loud and fatiguing; use lower intensity for casual listening.",
+            name: "失真低音",
+            tagline: "特效型饱和",
+            description: "非对称波形整形器与高驱动软削波器刻意染色低频。请把它当作特效使用：2 次/3 次谐波强烈、波形塑形明显，整体压缩且富有攻击性。",
+            note: "这是特殊效果，并非透明的低音增强器。可能偏响且易疲劳，日常聆听建议降低强度。",
             accent: "red",
             parameters: DSPParameters(
                 inputGainDB: -4,
@@ -330,10 +330,10 @@ public enum PresetLibrary {
         BassPreset(
             id: "sound-party-optimized",
             number: "07",
-            name: "Sound Party Optimized",
-            tagline: "Target: Sound Pro / Sound Party 50 W",
-            description: "Initial reference tuning for the 50 W Sound Pro / Sound Party using the developer's listening observation: useful response above 30 Hz and the strongest visible cone motion around 45 Hz. Centers a 45 Hz bell, keeps subsonic content out, and pairs moderate saturation with controlled dynamics.",
-            note: "Observation-based starting point, not measured loudspeaker data. The 45 Hz, 30 Hz and motion observations must be re-validated by measurement before being treated as hardware specifications.",
+            name: "Sound Party 优化",
+            tagline: "目标：小米音响 Pro / Sound Party 50 W",
+            description: "基于开发者听感观察、针对 50 W 小米音响 Pro / Sound Party 的初始参考调校：30 Hz 以上开始有有效响应，45 Hz 附近振膜运动最明显。以 45 Hz Bell 为中心，滤除次声内容，并搭配中等饱和与受控动态。",
+            note: "基于主观观察的起点，并非实测音箱数据。45 Hz、30 Hz 及振膜运动观察在作为硬件规格前，必须通过实际测量重新验证。",
             accent: "lime",
             parameters: DSPParameters(
                 inputGainDB: 0,

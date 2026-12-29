@@ -476,7 +476,7 @@ struct SpectrumPanel: View {
                         .fill(isLive ? BBColor.green : BBColor.textTertiary)
                         .frame(width: 6, height: 6)
                         .shadow(color: isLive ? BBColor.green : .clear, radius: 4)
-                    Text(isLive ? "LIVE SPECTRUM · PLAYBACK" : "AVERAGE SPECTRUM · LOADED FILE")
+                    Text(isLive ? "实时频谱 · 播放中" : "平均频谱 · 已载入文件")
                         .font(.bbCaption(9))
                         .tracking(1.3)
                         .foregroundStyle(BBColor.textSecondary)
@@ -507,7 +507,7 @@ struct SpectrumPanel: View {
             .foregroundStyle(BBColor.textTertiary)
 
             HStack(spacing: 14) {
-                Label(isLive ? "Peak \(BBFormat.hz(peakHz))" : "Fundamental \(BBFormat.hzDecimal(peakHz))", systemImage: "waveform.path.ecg")
+                Label(isLive ? "峰值 \(BBFormat.hz(peakHz))" : "基频 \(BBFormat.hzDecimal(peakHz))", systemImage: "waveform.path.ecg")
                 Spacer()
                 Text("RMS \(BBFormat.dbNumber(rmsDB)) dBFS")
             }
@@ -719,7 +719,7 @@ struct EQCurveView: View {
             context.stroke(Path(ellipseIn: CGRect(x: marker.x - 7, y: marker.y - 7, width: 14, height: 14)), with: .color(BBColor.orange.opacity(0.35)), lineWidth: 2)
         }
         .frame(height: 150)
-        .accessibilityLabel("EQ magnitude response")
+        .accessibilityLabel("EQ 幅频响应曲线")
     }
 }
 

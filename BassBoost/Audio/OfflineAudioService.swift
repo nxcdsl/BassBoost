@@ -54,10 +54,10 @@ struct ExportResult: Equatable {
 }
 
 enum ProcessingStage: String {
-    case reading = "Reading audio"
-    case processing = "DSP processing"
-    case encoding = "Encoding output"
-    case finalizing = "Finalizing file"
+    case reading = "读取音频"
+    case processing = "DSP 处理"
+    case encoding = "编码输出"
+    case finalizing = "完成文件"
 }
 
 struct PreviewPair: Equatable {
@@ -329,7 +329,7 @@ enum OfflineAudioService {
 
     static func waitForFinish(_ writer: AudioFileWriter) throws -> URL {
         let semaphore = DispatchSemaphore(value: 0)
-        var result: Result<URL, Error> = .failure(AudioIOError.exportFailed("Preview finalization did not run"))
+        var result: Result<URL, Error> = .failure(AudioIOError.exportFailed("预览文件收尾流程未执行"))
         Task.detached {
             do {
                 let url = try await writer.finish()

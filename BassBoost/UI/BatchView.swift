@@ -26,18 +26,18 @@ struct BatchView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("BATCH PROCESSING")
+            Text("批量处理")
                 .font(.bbCaption(9.5))
                 .tracking(2.0)
                 .foregroundStyle(BBColor.textTertiary)
             HStack(alignment: .firstTextBaseline) {
-                Text("Queue & render")
+                Text("队列与渲染")
                     .font(.bbTitle(27))
                     .foregroundStyle(BBColor.textPrimary)
                 Spacer()
-                StatusBadge(text: "\(studio.batchItems.count) in queue", color: accent, icon: "square.stack.3d.down.right")
+                StatusBadge(text: "队列中 \(studio.batchItems.count) 首", color: accent, icon: "square.stack.3d.down.right")
             }
-            Text("Import several tracks, apply one complete preset and export each offline. Files are processed sequentially in memory-bounded chunks, so a long track never needs to fit in RAM at once.")
+            Text("一次导入多首音频，套用同一套完整预设并逐首离线导出。文件会按顺序分块处理、限制内存占用，长音频无需一次性装入内存。")
                 .font(.bbBody(12.5))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)
@@ -47,9 +47,9 @@ struct BatchView: View {
 
     private var settingsCard: some View {
         VStack(alignment: .leading, spacing: 13) {
-            SectionHeader(eyebrow: "Batch Settings", title: "Preset & format", trailing: preset.name.uppercased())
+            SectionHeader(eyebrow: "批量设置", title: "预设与格式", trailing: preset.name.uppercased())
 
-            Text("PRESET · APPLIED AT 100% INTENSITY")
+            Text("预设 · 以 100% 强度应用")
                 .font(.bbCaption(8.5))
                 .tracking(1.1)
                 .foregroundStyle(BBColor.textTertiary)
@@ -86,7 +86,7 @@ struct BatchView: View {
                 .lineSpacing(2.5)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("OUTPUT FORMAT")
+            Text("输出格式")
                 .font(.bbCaption(8.5))
                 .tracking(1.1)
                 .foregroundStyle(BBColor.textTertiary)
@@ -102,7 +102,7 @@ struct BatchView: View {
 
             if studio.batchFormat == .m4a {
                 HStack(spacing: 8) {
-                    Text("AAC bitrate")
+                    Text("AAC 码率")
                         .font(.bbBody(12))
                         .foregroundStyle(BBColor.textSecondary)
                     Spacer()
@@ -119,7 +119,7 @@ struct BatchView: View {
                 Button {
                     studio.showBatchImporter = true
                 } label: {
-                    Label("Add audio", systemImage: "plus")
+                    Label("添加音频", systemImage: "plus")
                 }
                 .buttonStyle(PressureButtonStyle(tint: BBColor.electric, prominent: false))
                 .disabled(studio.isBatchRunning)
@@ -129,14 +129,14 @@ struct BatchView: View {
                     Button {
                         studio.cancelBatch()
                     } label: {
-                        Label("Cancel", systemImage: "stop.circle")
+                        Label("取消", systemImage: "stop.circle")
                     }
                     .buttonStyle(PressureButtonStyle(tint: BBColor.red, prominent: true))
                 } else {
                     Button {
                         studio.startBatch()
                     } label: {
-                        Label("Start batch", systemImage: "play.fill")
+                        Label("开始批量处理", systemImage: "play.fill")
                     }
                     .buttonStyle(PressureButtonStyle(tint: accent, prominent: true))
                     .disabled(!hasRunnableItems)
@@ -158,7 +158,7 @@ struct BatchView: View {
     private var blockingReason: String? {
         guard !studio.isBatchRunning, !hasRunnableItems else { return nil }
         if let failed = studio.batchItems.first(where: { $0.status == .failed }) {
-            return "No runnable files. \(failed.track.name) failed: \(failed.errorMessage ?? "unknown error"). Remove it or add another file."
+            return "没有可处理的文件。\(failed.track.name) 处理失败：\(failed.errorMessage ?? "未知错误")。请将其移除或添加其他文件。"
         }
         return nil
     }
@@ -169,7 +169,7 @@ struct BatchView: View {
         let running = studio.batchItems.first(where: { $0.status == .running })
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                SectionHeader(eyebrow: "Batch Progress", title: studio.isBatchRunning ? "Rendering" : "Stopped", trailing: "\(Int(studio.batchProgress * 100))%")
+                SectionHeader(eyebrow: "批量进度", title: studio.isBatchRunning ? "正在渲染" : "已停止", trailing: "\(Int(studio.batchProgress * 100))%")
                 if studio.isBatchRunning {
                     Button {
                         studio.cancelBatch()
@@ -183,10 +183,10 @@ struct BatchView: View {
             ProgressView(value: studio.batchProgress)
                 .tint(accent)
             HStack(spacing: 12) {
-                Label("\(completed) done", systemImage: "checkmark.circle")
+                Label("完成 \(completed) 首", systemImage: "checkmark.circle")
                     .foregroundStyle(BBColor.green)
                 if failed > 0 {
-                    Label("\(failed) failed", systemImage: "exclamationmark.triangle")
+                    Label("失败 \(failed) 首", systemImage: "exclamationmark.triangle")
                         .foregroundStyle(BBColor.red)
                 }
                 Spacer()
@@ -205,9 +205,9 @@ struct BatchView: View {
     private var queueSection: some View {
         VStack(alignment: .leading, spacing: 11) {
             HStack(alignment: .firstTextBaseline) {
-                SectionHeader(eyebrow: "Render Queue", title: "Files", trailing: "SEQUENTIAL")
+                SectionHeader(eyebrow: "渲染队列", title: "文件", trailing: "顺序处理")
                 if !studio.batchItems.isEmpty {
-                    Button("Clear done") {
+                    Button("清除已完成") {
                         studio.clearFinishedBatchItems()
                     }
                     .font(.bbCaption(11))
@@ -220,9 +220,9 @@ struct BatchView: View {
             if studio.batchItems.isEmpty {
                 EmptyStateView(
                     icon: "square.stack.3d.down.right",
-                    title: "Queue is empty",
-                    message: "Add M4A, MP3, WAV, FLAC, AAC, AIFF or OGG files. They are copied into the app's Imports folder and kept until you remove them from the queue.",
-                    actionTitle: "Add audio files",
+                    title: "队列为空",
+                    message: "添加 M4A、MP3、WAV、FLAC、AAC、AIFF 或 OGG 文件。文件会复制到应用的 Imports 文件夹，并保留至你从队列中移除为止。",
+                    actionTitle: "添加音频文件",
                     action: { studio.showBatchImporter = true }
                 )
             } else {
@@ -286,7 +286,7 @@ struct BatchView: View {
                             .truncationMode(.middle)
                         Spacer(minLength: 4)
                         ShareLink(item: result.url) {
-                            Label("Share", systemImage: "square.and.arrow.up")
+                            Label("分享", systemImage: "square.and.arrow.up")
                                 .font(.bbCaption(10))
                                 .foregroundStyle(BBColor.electric)
                                 .padding(.horizontal, 9)
@@ -295,7 +295,7 @@ struct BatchView: View {
                                 .overlay(Capsule().stroke(BBColor.electric.opacity(0.3), lineWidth: 0.8))
                         }
                     }
-                    Text("Low band \(BBFormat.dbNumber(result.before.lowBandEnergyDBFS)) → \(BBFormat.dbNumber(result.after.lowBandEnergyDBFS)) dBFS · peak \(BBFormat.dbNumber(result.after.truePeakEstimateDBFS)) dBFS · \(String(format: "%.1f", result.processingSeconds)) s render · \(result.metadataPreserved ? "metadata kept" : "tags not kept")")
+                    Text("低频段 \(BBFormat.dbNumber(result.before.lowBandEnergyDBFS)) → \(BBFormat.dbNumber(result.after.lowBandEnergyDBFS)) dBFS · 峰值 \(BBFormat.dbNumber(result.after.truePeakEstimateDBFS)) dBFS · 渲染 \(String(format: "%.1f", result.processingSeconds)) 秒 · \(result.metadataPreserved ? "元数据已保留" : "标签未保留")")
                         .font(.bbMono(9, weight: .medium))
                         .foregroundStyle(BBColor.textSecondary)
                         .lineSpacing(2)
@@ -307,7 +307,7 @@ struct BatchView: View {
             }
 
             if active.status == .failed || active.status == .cancelled {
-                Text(active.errorMessage ?? "Failed")
+                Text(active.errorMessage ?? "处理失败")
                     .font(.bbBody(11))
                     .foregroundStyle(active.status == .failed ? BBColor.red : BBColor.textSecondary)
                     .lineSpacing(2)
@@ -325,7 +325,7 @@ struct BatchView: View {
                     Button {
                         studio.removeBatchItem(active.id)
                     } label: {
-                        Label(active.status == .completed ? "Remove from queue" : "Remove", systemImage: "trash")
+                        Label(active.status == .completed ? "从队列移除" : "移除", systemImage: "trash")
                             .font(.bbCaption(10))
                             .foregroundStyle(BBColor.textTertiary)
                     }
@@ -340,11 +340,11 @@ struct BatchView: View {
 
     private func statusLabel(_ item: BatchItem) -> String {
         switch item.status {
-        case .pending: return "Queued"
+        case .pending: return "排队中"
         case .running: return "\(Int(item.progress * 100))%"
-        case .completed: return "Done"
-        case .failed: return "Failed"
-        case .cancelled: return "Cancelled"
+        case .completed: return "完成"
+        case .failed: return "失败"
+        case .cancelled: return "已取消"
         }
     }
 
@@ -376,8 +376,8 @@ struct BatchView: View {
 
     private var footnote: some View {
         VStack(spacing: 4) {
-            Text("Outputs are written to Documents/Exports and appear in the Files app. Nothing is uploaded.")
-            Text("Batch uses the selected preset at 100% intensity; the true-peak limiter remains active on every file.")
+            Text("输出文件保存在 Documents/Exports，可在文件 App 中查看。所有处理均在本机完成，不会上传。")
+            Text("批量处理会以 100% 强度使用所选预设；每个文件都会启用真峰值限制器。")
         }
         .font(.bbCaption(10))
         .foregroundStyle(BBColor.textTertiary)

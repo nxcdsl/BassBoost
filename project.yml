@@ -21,7 +21,7 @@ settings:
   base:
     SWIFT_VERSION: 5.0
     IPHONEOS_DEPLOYMENT_TARGET: "16.0"
-    DEVELOPMENT_LANGUAGE: en
+    DEVELOPMENT_LANGUAGE: zh-Hans
     ENABLE_USER_SCRIPT_SANDBOXING: NO
 
 targets:
@@ -43,8 +43,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bassboost.app
         PRODUCT_NAME: BassBoost
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "2"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: BassBoost/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -73,7 +73,7 @@ targets:
         CFBundleName: BassBoost
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        CFBundleDevelopmentRegion: en
+        CFBundleDevelopmentRegion: zh-Hans
         CFBundlePackageType: APPL
         LSRequiresIPhoneOS: true
         UILaunchScreen:

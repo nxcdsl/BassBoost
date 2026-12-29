@@ -12,23 +12,23 @@ public enum TestWaveform: String, Codable, CaseIterable, Identifiable, Sendable 
 
     public var title: String {
         switch self {
-        case .sine: return "Sine"
-        case .triangle: return "Triangle"
-        case .sawtooth: return "Saw"
-        case .square: return "Square"
-        case .softSaturation: return "Soft Sat"
-        case .harmonicStack: return "45 + 90 + 135"
+        case .sine: return "正弦波"
+        case .triangle: return "三角波"
+        case .sawtooth: return "锯齿波"
+        case .square: return "方波"
+        case .softSaturation: return "软饱和"
+        case .harmonicStack: return "45 + 90 + 135 Hz"
         }
     }
 
     public var detail: String {
         switch self {
-        case .sine: return "Single fundamental, lowest harmonic content."
-        case .triangle: return "Odd harmonics falling at 1/n²."
-        case .sawtooth: return "All harmonics falling at 1/n."
-        case .square: return "Odd harmonics falling at 1/n."
-        case .softSaturation: return "tanh-shaped sine, peak-normalised."
-        case .harmonicStack: return "0.68·f + 0.22·2f + 0.10·3f, peak-normalised."
+        case .sine: return "单一基频，谐波含量最低。"
+        case .triangle: return "奇次谐波按 1/n² 衰减。"
+        case .sawtooth: return "所有谐波按 1/n 衰减。"
+        case .square: return "奇次谐波按 1/n 衰减。"
+        case .softSaturation: return "经 tanh 整形的正弦波，按峰值归一化。"
+        case .harmonicStack: return "0.68·f + 0.22·2f + 0.10·3f，按峰值归一化。"
         }
     }
 }

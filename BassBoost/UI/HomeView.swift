@@ -47,15 +47,15 @@ struct HomeView: View {
                         .foregroundStyle(Color.accent(named: studio.selectedPreset.accent))
                 }
                 .tracking(-0.5)
-                Text("MAXIMUM VISUAL EXCURSION EDITION")
+                Text("最大视觉冲程版")
                     .font(.bbCaption(8.5))
                     .tracking(1.9)
                     .foregroundStyle(BBColor.textTertiary)
             }
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 5) {
-                StatusBadge(text: "45 Hz Focus", color: BBColor.orange, icon: "scope")
-                Text("v1.0 · iOS")
+                StatusBadge(text: "45 Hz 聚焦", color: BBColor.orange, icon: "scope")
+                Text("v1.1 · iOS")
                     .font(.bbMono(9, weight: .medium))
                     .foregroundStyle(BBColor.textTertiary)
             }
@@ -66,21 +66,21 @@ struct HomeView: View {
 
     private var currentFileCard: some View {
         VStack(alignment: .leading, spacing: 13) {
-            SectionHeader(eyebrow: "Current Audio", title: "Source file", trailing: studio.currentTrack?.formatLabel ?? "NONE")
+            SectionHeader(eyebrow: "当前音频", title: "源文件", trailing: studio.currentTrack?.formatLabel ?? "无")
             if let track = studio.currentTrack {
                 loadedFile(track)
             } else {
                 EmptyStateView(
                     icon: "doc.badge.plus",
-                    title: "Load a track to begin",
-                    message: "M4A · MP3 · WAV · FLAC · AAC · AIFF · OGG\nImport your music or start with the bundled 45 Hz groove.",
-                    actionTitle: "Import Audio",
+                    title: "载入音频开始使用",
+                    message: "M4A · MP3 · WAV · FLAC · AAC · AIFF · OGG\n导入你的音乐，或先用内置的 45 Hz 参考节奏体验。",
+                    actionTitle: "导入音频",
                     action: { studio.showFileImporter = true }
                 )
                 Button {
                     studio.loadBundledDemo()
                 } label: {
-                    Label("Load bundled 45 Hz reference groove", systemImage: "waveform.badge.plus")
+                    Label("载入内置 45 Hz 参考音频", systemImage: "waveform.badge.plus")
                 }
                 .buttonStyle(PressureButtonStyle(tint: BBColor.electric, prominent: false))
             }
@@ -114,15 +114,15 @@ struct HomeView: View {
 
             HStack(spacing: 7) {
                 if studio.isAnalyzing {
-                    StatusBadge(text: "Analyzing \(Int(studio.analysisProgress * 100))%", color: BBColor.orange, icon: "waveform.badge.magnifyingglass")
+                    StatusBadge(text: "分析中 \(Int(studio.analysisProgress * 100))%", color: BBColor.orange, icon: "waveform.badge.magnifyingglass")
                 } else {
-                    StatusBadge(text: "Analysed", color: BBColor.green, icon: "checkmark.circle")
+                    StatusBadge(text: "分析完成", color: BBColor.green, icon: "checkmark.circle")
                 }
                 if studio.isRenderingPreview {
-                    StatusBadge(text: "Rendering preview", color: BBColor.cyan, icon: "arrow.triangle.2.circlepath")
+                    StatusBadge(text: "正在渲染预览", color: BBColor.cyan, icon: "arrow.triangle.2.circlepath")
                 }
                 Spacer(minLength: 0)
-                MiniActionButton(title: "Replace", icon: "folder", tint: BBColor.electric) {
+                MiniActionButton(title: "替换", icon: "folder", tint: BBColor.electric) {
                     studio.showFileImporter = true
                 }
             }
@@ -154,10 +154,10 @@ struct HomeView: View {
     private var coreControlCard: some View {
         let accent = studio.selectedPresetAccent
         return VStack(alignment: .leading, spacing: 13) {
-            SectionHeader(eyebrow: "Core Control", title: "45 Hz centre", trailing: studio.isCustomized ? "CUSTOM" : studio.selectedPreset.name.uppercased())
+            SectionHeader(eyebrow: "核心控制", title: "45 Hz 中心", trailing: studio.isCustomized ? "自定义" : studio.selectedPreset.name)
             HStack(alignment: .top, spacing: 4) {
                 KnobView(
-                    label: "Centre",
+                    label: "中心频率",
                     value: Binding(
                         get: { studio.parameters.bellFrequency },
                         set: { studio.setCenterFrequency($0) }
@@ -167,10 +167,10 @@ struct HomeView: View {
                     accent: BBColor.orange,
                     size: 146,
                     valueText: { String(format: "%.1f Hz", $0) },
-                    caption: "30–80 Hz · nominal 45"
+                    caption: "30–80 Hz · 默认 45"
                 )
                 KnobView(
-                    label: "Intensity",
+                    label: "处理强度",
                     value: Binding(
                         get: { studio.intensity },
                         set: { studio.intensity = $0 }
@@ -180,7 +180,7 @@ struct HomeView: View {
                     accent: accent,
                     size: 146,
                     valueText: { String(format: "%.0f%%", $0 * 100) },
-                    caption: "0% = full bypass"
+                    caption: "0% = 完全旁通"
                 )
             }
             .frame(maxWidth: .infinity)
@@ -202,14 +202,14 @@ struct HomeView: View {
                 .padding(.vertical, 2)
             }
 
-            Text("Drag a knob or tap a frequency. The centre knob retunes the primary bell filter; the long-throw low shelf still shapes the whole 30–80 Hz region. 45 Hz is an informal listening reference, not a measured hardware resonance.")
+            Text("拖动旋钮或点选频率。中心旋钮用于调整主 Bell 滤波器的中心频率；宽频低架滤波器仍会塑造整个 30–80 Hz 频段。45 Hz 是经验听感参考，并非实测硬件谐振点。")
                 .font(.bbBody(11.5))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)
                 .fixedSize(horizontal: false, vertical: true)
 
             if studio.intensity <= 0.001 {
-                NoticeBanner(text: "Intensity is 0%: all DSP stages are bypassed and the limiter alone guards the output.", icon: "pause.circle", tint: BBColor.amber)
+                NoticeBanner(text: "处理强度为 0%：所有 DSP 阶段均已旁通，仅由真峰值限制器守护输出。", icon: "pause.circle", tint: BBColor.amber)
             }
         }
         .glassCard(padding: 15)
@@ -221,7 +221,7 @@ struct HomeView: View {
         let preset = studio.selectedPreset
         let accent = Color.accent(named: preset.accent)
         return VStack(alignment: .leading, spacing: 13) {
-            SectionHeader(eyebrow: "Active Preset", title: "Voicing", trailing: "PRESET \(preset.number)")
+            SectionHeader(eyebrow: "当前预设", title: "音色取向", trailing: "预设 \(preset.number)")
             HStack(alignment: .top, spacing: 11) {
                 Text(preset.number)
                     .font(.bbMono(21, weight: .bold))
@@ -237,7 +237,7 @@ struct HomeView: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                         if studio.isCustomized {
-                            StatusBadge(text: "Edited", color: BBColor.amber)
+                            StatusBadge(text: "已编辑", color: BBColor.amber)
                         }
                     }
                     Text(preset.tagline)
@@ -284,7 +284,7 @@ struct HomeView: View {
                 Button {
                     studio.resetToSelectedPreset()
                 } label: {
-                    Label("Reset to \(preset.name)", systemImage: "arrow.counterclockwise")
+                    Label("重置为 \(preset.name)", systemImage: "arrow.counterclockwise")
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(PressureButtonStyle(tint: BBColor.amber, prominent: false))
@@ -294,7 +294,7 @@ struct HomeView: View {
                 studio.selectedTab = .presets
             } label: {
                 HStack {
-                    Text("Open Preset Manager")
+                    Text("打开预设管理")
                     Spacer()
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .bold))
@@ -311,7 +311,7 @@ struct HomeView: View {
         let accent = studio.selectedPresetAccent
         let ready = studio.previewPair != nil && studio.player.isReady && !studio.isRenderingPreview
         return VStack(alignment: .leading, spacing: 13) {
-            SectionHeader(eyebrow: "A/B Monitor", title: "Compare original & processed", trailing: studio.isRenderingPreview ? "RENDERING" : (ready ? "READY" : "WAITING"))
+            SectionHeader(eyebrow: "A/B 监听", title: "对比原声与处理后", trailing: studio.isRenderingPreview ? "渲染中" : (ready ? "就绪" : "等待中"))
             ABToggle(
                 processed: Binding(
                     get: { studio.player.isProcessed },
@@ -330,7 +330,7 @@ struct HomeView: View {
             if studio.isRenderingPreview {
                 HStack(spacing: 8) {
                     ProgressView().tint(BBColor.cyan).scaleEffect(0.8)
-                    Text("Processing a 24 s preview through the full chain…")
+                    Text("正在用完整处理链渲染 24 秒预览…")
                         .font(.bbCaption(11))
                         .foregroundStyle(BBColor.textSecondary)
                 }
@@ -339,7 +339,7 @@ struct HomeView: View {
             } else if let playerError = studio.player.errorMessage {
                 NoticeBanner(text: playerError, icon: "exclamationmark.triangle", tint: BBColor.red)
             } else {
-                Text("Preview uses up to 24 s starting 20% into the track, with identical 20 ms fades on both clips. Switching A/B keeps the exact playback position, so you hear only what the DSP changed.")
+                Text("预览取曲目 20% 位置起的至多 24 秒片段，两段音频使用完全相同的 20 ms 淡入淡出。切换 A/B 会保持精确播放位置，让你只听到 DSP 带来的变化。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
@@ -364,7 +364,7 @@ struct HomeView: View {
             HStack {
                 Text(BBFormat.time(studio.player.currentTime))
                 Spacer()
-                Text((studio.player.isProcessed ? "PROCESSED" : "ORIGINAL") + " · 24 s preview")
+                Text((studio.player.isProcessed ? "处理后" : "原声") + " · 24 秒预览")
                     .foregroundStyle(studio.player.isProcessed ? accent : BBColor.textTertiary)
                 Spacer()
                 Text(BBFormat.time(studio.player.duration))
@@ -439,25 +439,25 @@ struct HomeView: View {
 
     private func deltaStrip(before: AudioMetrics, after: AudioMetrics, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("DIGITAL SIGNAL · PREVIEW CLIP · ORIGINAL → PROCESSED")
+            Text("数字信号 · 预览片段 · 原声 → 处理后")
                 .font(.bbCaption(8.5))
                 .tracking(1.1)
                 .foregroundStyle(BBColor.textTertiary)
             HStack(spacing: 8) {
                 DeltaStat(
-                    label: "Low band RMS",
+                    label: "低频段 RMS",
                     before: BBFormat.dbNumber(before.lowBandEnergyDBFS),
                     after: BBFormat.dbNumber(after.lowBandEnergyDBFS),
                     tint: accent
                 )
                 DeltaStat(
-                    label: "THD est.",
+                    label: "THD 估算",
                     before: BBFormat.percent(before.thdEstimatePercent, digits: 1),
                     after: BBFormat.percent(after.thdEstimatePercent, digits: 1),
                     tint: BBColor.orange
                 )
                 DeltaStat(
-                    label: "True peak",
+                    label: "真峰值",
                     before: BBFormat.dbNumber(before.truePeakEstimateDBFS),
                     after: BBFormat.dbNumber(after.truePeakEstimateDBFS),
                     tint: BBColor.cyan
@@ -471,7 +471,7 @@ struct HomeView: View {
     private var exportEntryCard: some View {
         let accent = studio.selectedPresetAccent
         return VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(eyebrow: "Deliver", title: "Export enhanced audio", trailing: studio.exportFormat.title)
+            SectionHeader(eyebrow: "输出", title: "导出增强音频", trailing: studio.exportFormat.title)
             HStack(spacing: 8) {
                 ForEach(ExportFormat.allCases) { format in
                     FormatOptionCard(
@@ -488,7 +488,7 @@ struct HomeView: View {
                 Image(systemName: "lock.shield")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(BBColor.green)
-                Text("Offline render · original metadata carried over · limiter ceiling \(BBFormat.dbNumber(studio.parameters.limiter.ceilingDB)) dBFS")
+                Text("离线渲染 · 保留原始元数据 · 限制器上限 \(BBFormat.dbNumber(studio.parameters.limiter.ceilingDB)) dBFS")
                     .font(.bbCaption(10.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -499,7 +499,7 @@ struct HomeView: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "square.and.arrow.up")
-                    Text(studio.currentTrack == nil ? "Import a track to export" : "Export \(studio.exportFormat.title)")
+                    Text(studio.currentTrack == nil ? "导入音频后可导出" : "导出 \(studio.exportFormat.title)")
                 }
             }
             .buttonStyle(PressureButtonStyle(tint: accent, prominent: true))
@@ -513,9 +513,9 @@ struct HomeView: View {
         VStack(spacing: 7) {
             HStack(spacing: 6) {
                 Image(systemName: "speaker.wave.2")
-                Text("Initial device reference: \(PresetLibrary.targetDeviceName)")
+                Text("初始设备参考：\(PresetLibrary.targetDeviceName)")
             }
-            Text("Every meter and graph in this app measures the digital signal. No microphone, laser or vibration sensor is connected, so no diaphragm displacement is claimed.")
+            Text("本应用所有仪表与图表测量的都是数字信号。未连接麦克风、激光或振动传感器，因此不声称任何振膜位移。")
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
         }
@@ -535,8 +535,8 @@ struct ABToggle: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            segment(title: "A · Original", selected: !processed) { processed = false }
-            segment(title: "B · Processed", selected: processed) { processed = true }
+            segment(title: "A · 原声", selected: !processed) { processed = false }
+            segment(title: "B · 处理后", selected: processed) { processed = true }
         }
         .padding(4)
         .background(BBColor.surface.opacity(0.9), in: RoundedRectangle(cornerRadius: 14, style: .continuous))

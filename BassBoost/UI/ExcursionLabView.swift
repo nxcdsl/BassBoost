@@ -38,18 +38,18 @@ struct ExcursionLabView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("EXCURSION LAB")
+            Text("振膜实验室")
                 .font(.bbCaption(9.5))
                 .tracking(2.0)
                 .foregroundStyle(BBColor.textTertiary)
             HStack(alignment: .firstTextBaseline) {
-                Text("45 Hz probe bench")
+                Text("45 Hz 测试台")
                     .font(.bbTitle(27))
                     .foregroundStyle(BBColor.textPrimary)
                 Spacer()
-                StatusBadge(text: "Digital Only", color: BBColor.amber, icon: "waveform")
+                StatusBadge(text: "仅数字域", color: BBColor.amber, icon: "waveform")
             }
-            Text("Study how five processing schemes change a short, level-limited low-frequency signal. Everything below is computed from the generated waveform itself — there is no synthetic animation and no claimed cone displacement.")
+            Text("研究五种处理方案如何改变一段短时、限幅的低频信号。下方所有内容均由生成或处理后的真实波形计算得出——没有虚假动画，也不声称任何振膜位移。")
                 .font(.bbBody(12.5))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)
@@ -62,7 +62,7 @@ struct ExcursionLabView: View {
     private var signalCard: some View {
         let accent = studio.selectedPresetAccent
         return VStack(alignment: .leading, spacing: 13) {
-            SectionHeader(eyebrow: "Test Signal", title: "Short, bounded excitation", trailing: "45 Hz DEFAULT")
+            SectionHeader(eyebrow: "测试信号", title: "短时、受限激励", trailing: "默认 45 Hz")
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(String(format: "%.1f", lab.frequency))
                     .font(.bbMono(34, weight: .bold))
@@ -71,11 +71,11 @@ struct ExcursionLabView: View {
                     .font(.bbHeading(15))
                     .foregroundStyle(BBColor.orange.opacity(0.8))
                 Spacer()
-                StatusBadge(text: "\(String(format: "%.1f", lab.durationSeconds)) s", color: BBColor.cyan, icon: "timer")
+                StatusBadge(text: "\(String(format: "%.1f", lab.durationSeconds)) 秒", color: BBColor.cyan, icon: "timer")
                 StatusBadge(text: "\(String(format: "%.1f", lab.amplitudeDBFS)) dBFS", color: BBColor.green, icon: "speaker.wave.1")
             }
             ValueSlider(
-                label: "Probe frequency",
+                label: "测试频率",
                 value: $lab.frequency,
                 range: SignalGenerator.frequencyRange,
                 step: 1,
@@ -100,7 +100,7 @@ struct ExcursionLabView: View {
 
             Divider().background(BBColor.stroke)
 
-            Text("WAVEFORM")
+            Text("波形")
                 .font(.bbCaption(9))
                 .tracking(1.2)
                 .foregroundStyle(BBColor.textTertiary)
@@ -120,7 +120,7 @@ struct ExcursionLabView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             ValueSlider(
-                label: "Signal level (hard-capped at −6 dBFS)",
+                label: "信号电平（硬性上限 −6 dBFS）",
                 value: $lab.amplitudeDBFS,
                 range: -24 ... SignalGenerator.maximumAmplitudeDBFS,
                 step: 0.5,
@@ -129,47 +129,47 @@ struct ExcursionLabView: View {
                 icon: "speaker.wave.1"
             )
             ValueSlider(
-                label: "Probe duration (hard-capped at 8 s; comparison caps at 6 s)",
+                label: "测试时长（硬性上限 8 秒；对比模式上限 6 秒）",
                 value: $lab.durationSeconds,
                 range: 0.5 ... SignalGenerator.maximumDurationSeconds,
                 step: 0.25,
                 accent: BBColor.cyan,
-                valueText: String(format: "%.2f s", lab.durationSeconds),
+                valueText: String(format: "%.2f 秒", lab.durationSeconds),
                 icon: "timer"
             )
 
             HStack(spacing: 7) {
-                StatusBadge(text: "≤ 8 s", color: BBColor.green, icon: "checkmark.shield")
+                StatusBadge(text: "≤ 8 秒", color: BBColor.green, icon: "checkmark.shield")
                 StatusBadge(text: "≤ −6 dBFS", color: BBColor.green, icon: "checkmark.shield")
-                StatusBadge(text: "30 ms fades", color: BBColor.cyan, icon: "waveform.path")
+                StatusBadge(text: "30 ms 淡入淡出", color: BBColor.cyan, icon: "waveform.path")
             }
 
             Divider().background(BBColor.stroke)
 
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("ACTIVE CHAIN")
+                    Text("当前处理链")
                         .font(.bbCaption(8.5))
                         .tracking(1.1)
                         .foregroundStyle(BBColor.textTertiary)
-                    Text("\(studio.selectedPreset.name) · \(Int(studio.intensity * 100))% intensity")
+                    Text("\(studio.selectedPreset.name) · 强度 \(Int(studio.intensity * 100))%")
                         .font(.bbHeading(13))
                         .foregroundStyle(accent)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: 0)
-                MiniActionButton(title: "Edit in Studio", icon: "slider.horizontal.3", tint: accent) {
+                MiniActionButton(title: "在工作台编辑", icon: "slider.horizontal.3", tint: accent) {
                     studio.selectedTab = .home
                 }
             }
 
             if studio.intensity <= 0.001 {
-                NoticeBanner(text: "Studio intensity is 0%. The processed schemes will match the dry signal because the EQ, shaping and dynamics stages are bypassed.", icon: "pause.circle", tint: BBColor.amber)
+                NoticeBanner(text: "工作台处理强度为 0%。由于 EQ、波形与动态阶段均已旁通，各处理方案会与干声一致。", icon: "pause.circle", tint: BBColor.amber)
             }
 
             if lab.isStale {
-                NoticeBanner(text: "Signal settings changed after the last run. Run the comparison again to refresh every number and spectrum.", icon: "arrow.clockwise", tint: BBColor.amber)
+                NoticeBanner(text: "上次运行后信号设置已改变。请重新运行对比，刷新所有数值与频谱。", icon: "arrow.clockwise", tint: BBColor.amber)
             }
 
             Button {
@@ -178,10 +178,10 @@ struct ExcursionLabView: View {
                 HStack(spacing: 8) {
                     if lab.isGenerating {
                         ProgressView().tint(.white).scaleEffect(0.85)
-                        Text("Running 5 schemes…")
+                        Text("正在运行 5 种方案…")
                     } else {
                         Image(systemName: "play.circle.fill")
-                        Text(lab.comparison == nil ? "Run \(String(format: "%.0f", lab.frequency)) Hz comparison" : "Re-run comparison")
+                        Text(lab.comparison == nil ? "运行 \(String(format: "%.0f", lab.frequency)) Hz 对比" : "重新运行对比")
                     }
                 }
             }
@@ -189,7 +189,7 @@ struct ExcursionLabView: View {
             .disabled(lab.isGenerating)
 
             if lab.isGenerating {
-                Text("Generating the probe, then rendering Dry, EQ Focus, Harmonic Focus, Dynamics Focus and Full Chain offline. A 2.5 s probe usually finishes in a few seconds.")
+                Text("先合成测试信号，再离线渲染干声、EQ 聚焦、谐波聚焦、动态聚焦与完整处理链。2.5 秒测试信号通常几秒内即可完成。")
                     .font(.bbBody(11))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2)
@@ -207,13 +207,13 @@ struct ExcursionLabView: View {
             HStack(spacing: 8) {
                 Image(systemName: "sensor.tag.radiowaves.forward.slash")
                     .foregroundStyle(BBColor.amber)
-                Text("Measured Excursion")
+                Text("实测振膜位移")
                     .font(.bbHeading(14))
                     .foregroundStyle(BBColor.textPrimary)
                 Spacer()
-                StatusBadge(text: "Not measured", color: BBColor.amber)
+                StatusBadge(text: "未测量", color: BBColor.amber)
             }
-            Text("No microphone, laser or vibration sensor is connected. This build therefore reports Relative Drive Level and Estimated Low Frequency Energy only. A real displacement reading would require calibrated external hardware and a measurement source ID; the data model already carries `measuredExcursionMM` and `measurementSource` for that future extension.")
+            Text("当前未连接麦克风、激光或振动传感器，因此本版本仅报告「相对驱动电平」与「估计低频能量」。真实位移读数需要经过校准的外部硬件及测量源标识；数据模型已预留 `measuredExcursionMM` 与 `measurementSource` 字段，供未来扩展使用。")
                 .font(.bbBody(11.5))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)
@@ -237,7 +237,7 @@ struct ExcursionLabView: View {
                         .fill(playing ? BBColor.green : BBColor.textTertiary)
                         .frame(width: 6, height: 6)
                         .shadow(color: playing ? BBColor.green : .clear, radius: 4)
-                    Text(playing ? "LIVE · GENERATED SIGNAL PLAYBACK" : "SPECTRUM · \(selected?.name.uppercased() ?? "—")")
+                    Text(playing ? "实时 · 生成信号播放中" : "频谱 · \(selected?.name ?? "—")")
                         .font(.bbCaption(9))
                         .tracking(1.2)
                         .foregroundStyle(BBColor.textSecondary)
@@ -249,7 +249,7 @@ struct ExcursionLabView: View {
             }
             SpectrumCanvas(bars: bars, accent: studio.selectedPresetAccent, secondary: BBColor.orange, height: 122)
             HStack(spacing: 12) {
-                Label("Peak \(BBFormat.hz(peak))", systemImage: "waveform.path.ecg")
+                Label("峰值 \(BBFormat.hz(peak))", systemImage: "waveform.path.ecg")
                 Spacer()
                 Text("RMS \(BBFormat.dbNumber(rms)) dBFS")
                 if let playingScheme = comparison.schemes.first(where: { $0.id == lab.playingSchemeID }) {
@@ -291,11 +291,11 @@ struct ExcursionLabView: View {
     private func resultsCard(_ comparison: LabComparisonResult) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(
-                eyebrow: "Scheme Comparison",
-                title: "Dry vs four processing paths",
+                eyebrow: "方案对比",
+                title: "干声与四条处理路径对比",
                 trailing: String(format: "%.1f Hz · %@", comparison.request.frequencyHz, comparison.request.waveform.title)
             )
-            Text("Relative Drive Level = 100 × low-band RMS of the scheme ÷ low-band RMS of the dry generated signal. Estimated Low Frequency Energy is the scheme's 20–150 Hz RMS. Both are digital measures of the generated/processed waveform.")
+            Text("相对驱动电平 = 100 × 方案低频段 RMS ÷ 干声测试信号低频段 RMS。估计低频能量是指该方案 20–150 Hz 的 RMS。两者都是针对生成/处理后波形的数字域指标。")
                 .font(.bbBody(11.5))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)
@@ -325,7 +325,7 @@ struct ExcursionLabView: View {
                             .font(.bbHeading(16))
                             .foregroundStyle(selected ? accent : BBColor.textPrimary)
                         if playingThis {
-                            StatusBadge(text: "Playing", color: BBColor.green, icon: "speaker.wave.2.fill")
+                            StatusBadge(text: "播放中", color: BBColor.green, icon: "speaker.wave.2.fill")
                         }
                     }
                     Text(scheme.detail)
@@ -350,25 +350,25 @@ struct ExcursionLabView: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(playingThis ? "Pause \(scheme.name)" : "Play \(scheme.name)")
+                .accessibilityLabel(playingThis ? "暂停 \(scheme.name)" : "播放 \(scheme.name)")
             }
 
             HStack(spacing: 8) {
-                labStatTile(label: "Relative drive", value: String(format: "%.1f%%", m.relativeDrivePercent), tint: accent)
-                labStatTile(label: "LF energy", value: BBFormat.dbNumber(m.estimatedLowFrequencyEnergyDBFS) + " dBFS", tint: BBColor.orange)
-                labStatTile(label: "THD est.", value: BBFormat.percent(m.thdEstimatePercent, digits: 1), tint: BBColor.amber)
+                labStatTile(label: "相对驱动", value: String(format: "%.1f%%", m.relativeDrivePercent), tint: accent)
+                labStatTile(label: "低频能量", value: BBFormat.dbNumber(m.estimatedLowFrequencyEnergyDBFS) + " dBFS", tint: BBColor.orange)
+                labStatTile(label: "THD 估算", value: BBFormat.percent(m.thdEstimatePercent, digits: 1), tint: BBColor.amber)
             }
             HStack(spacing: 8) {
                 labStatTile(label: "RMS", value: BBFormat.dbNumber(m.rmsDBFS) + " dBFS", tint: BBColor.textPrimary)
-                labStatTile(label: "Peak", value: BBFormat.dbNumber(m.peakDBFS) + " dBFS", tint: BBColor.cyan)
-                labStatTile(label: "Crest", value: BBFormat.dbNumber(m.crestFactorDB) + " dB", tint: BBColor.textPrimary)
+                labStatTile(label: "峰值", value: BBFormat.dbNumber(m.peakDBFS) + " dBFS", tint: BBColor.cyan)
+                labStatTile(label: "波峰因数", value: BBFormat.dbNumber(m.crestFactorDB) + " dB", tint: BBColor.textPrimary)
             }
             HStack(spacing: 8) {
                 Text("f₀ \(BBFormat.hzDecimal(m.fundamentalHz))")
                 Text("H2 \(harmonicText(m, index: 1))")
                 Text("H3 \(harmonicText(m, index: 2))")
                 Spacer(minLength: 0)
-                Text("TP \(BBFormat.dbNumber(m.truePeakEstimateDBFS))")
+                Text("真峰值 \(BBFormat.dbNumber(m.truePeakEstimateDBFS))")
             }
             .font(.bbMono(9.5, weight: .medium))
             .foregroundStyle(BBColor.textSecondary)
@@ -414,10 +414,10 @@ struct ExcursionLabView: View {
     private func harmonicsCard(_ comparison: LabComparisonResult) -> some View {
         let selected = lab.scheme(id: lab.selectedSchemeID) ?? comparison.schemes.last
         return VStack(alignment: .leading, spacing: 11) {
-            SectionHeader(eyebrow: "Harmonic Structure", title: selected?.name ?? "Select a scheme", trailing: "REL. TO f₀")
+            SectionHeader(eyebrow: "谐波结构", title: selected?.name ?? "请选择方案", trailing: "相对 f₀")
             if let selected {
                 HarmonicBarsView(harmonics: selected.metrics.harmonics, accent: studio.selectedPresetAccent)
-                Text("At a 45 Hz probe the six tracked partials sit at 45, 90, 135, 180, 225 and 270 Hz. Choose a scheme card above to inspect its harmonic balance; the bars are the same single-bin estimates used in the comparison.")
+                Text("在 45 Hz 测试信号下，跟踪的六个分音位于 45、90、135、180、225 和 270 Hz。点选上方的方案卡片即可查看其谐波平衡；柱状图与方案对比中使用的是同一组单频点估算值。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
@@ -431,9 +431,9 @@ struct ExcursionLabView: View {
         VStack {
             EmptyStateView(
                 icon: "scope",
-                title: "No comparison yet",
-                message: "Run the probe above to generate a bounded test signal and compare Dry, EQ Focus, Harmonic Focus, Dynamics Focus and Full Chain.",
-                actionTitle: "Run comparison",
+                title: "尚无对比结果",
+                message: "运行上方测试，生成一段受限测试信号，并对比干声、EQ 聚焦、谐波聚焦、动态聚焦与完整处理链。",
+                actionTitle: "运行对比",
                 action: { lab.generate(preset: studio.selectedPreset, intensity: studio.intensity) }
             )
         }
@@ -444,8 +444,8 @@ struct ExcursionLabView: View {
 
     private var saveCard: some View {
         VStack(alignment: .leading, spacing: 11) {
-            SectionHeader(eyebrow: "Research Log", title: "Save lab result", trailing: lab.comparison == nil ? "NO RESULT" : "JSON + CSV")
-            Text("Saves the probe settings, chain name, per-scheme digital metrics, harmonics and the “not measured” disclosure to Documents/Lab Results. Raw PCM is not embedded, keeping the report small.")
+            SectionHeader(eyebrow: "研究记录", title: "保存实验结果", trailing: lab.comparison == nil ? "暂无结果" : "JSON + CSV")
+            Text("将测试设置、处理链名称、各方案数字指标、谐波以及「未测量」声明保存到 Documents/Lab Results。报告不内嵌原始 PCM，以保持文件小巧。")
                 .font(.bbBody(11.5))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)
@@ -453,16 +453,16 @@ struct ExcursionLabView: View {
             Button {
                 lab.saveReport()
             } label: {
-                Label("Save result (JSON + CSV)", systemImage: "square.and.arrow.down")
+                Label("保存结果（JSON + CSV）", systemImage: "square.and.arrow.down")
             }
             .buttonStyle(PressureButtonStyle(tint: studio.selectedPresetAccent, prominent: false))
             .disabled(lab.comparison == nil)
 
             if let json = lab.savedReportURL, let csv = lab.savedCSVURL {
-                NoticeBanner(text: "Saved to Documents/Lab Results:", icon: "checkmark.circle", tint: BBColor.green)
+                NoticeBanner(text: "已保存到 Documents/Lab Results：", icon: "checkmark.circle", tint: BBColor.green)
                 HStack(spacing: 8) {
                     ShareLink(item: json) {
-                        Label("Share JSON", systemImage: "square.and.arrow.up")
+                        Label("分享 JSON", systemImage: "square.and.arrow.up")
                             .font(.bbCaption(11))
                             .foregroundStyle(BBColor.electric)
                             .frame(maxWidth: .infinity)
@@ -471,7 +471,7 @@ struct ExcursionLabView: View {
                             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(BBColor.stroke, lineWidth: 0.9))
                     }
                     ShareLink(item: csv) {
-                        Label("Share CSV", systemImage: "square.and.arrow.up")
+                        Label("分享 CSV", systemImage: "square.and.arrow.up")
                             .font(.bbCaption(11))
                             .foregroundStyle(BBColor.electric)
                             .frame(maxWidth: .infinity)
@@ -492,10 +492,10 @@ struct ExcursionLabView: View {
 
     private var disclaimerCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("Safety & measurement boundary", systemImage: "exclamationmark.shield")
+            Label("安全与测量边界", systemImage: "exclamationmark.shield")
                 .font(.bbCaption(11))
                 .foregroundStyle(BBColor.amber)
-            Text("Probe signals are short and capped at −6 dBFS with 30 ms fades. Start at a moderate volume on \(PresetLibrary.targetDeviceName); the speaker's own protection may reduce or limit output at high levels — this app never bypasses it. Digital waveform amplitude is not a measurement of mechanical displacement.")
+            Text("测试信号均为短时片段，峰值硬性限制在 −6 dBFS，并带 30 ms 淡入淡出。在 \(PresetLibrary.targetDeviceName) 上请从中等音量开始；音箱自身的保护机制可能会在高电平下降低或限制输出——本应用绝不会绕过它。数字波形幅度并不等同于机械位移测量值。")
                 .font(.bbBody(11))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)

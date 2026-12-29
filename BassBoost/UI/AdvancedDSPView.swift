@@ -2,10 +2,10 @@ import SwiftUI
 import BassBoostCore
 
 enum AdvancedSection: String, CaseIterable, Identifiable {
-    case eq = "EQ"
-    case wave = "Wave"
-    case dynamics = "Dynamics"
-    case analysis = "Analysis"
+    case eq = "均衡"
+    case wave = "波形"
+    case dynamics = "动态"
+    case analysis = "分析"
 
     var id: String { rawValue }
 
@@ -43,7 +43,7 @@ struct AdvancedDSPView: View {
                     Button {
                         studio.resetToSelectedPreset()
                     } label: {
-                        Label("Reset all stages to \(studio.selectedPreset.name)", systemImage: "arrow.counterclockwise")
+                        Label("将全部阶段重置为 \(studio.selectedPreset.name)", systemImage: "arrow.counterclockwise")
                     }
                     .buttonStyle(PressureButtonStyle(tint: BBColor.amber, prominent: false))
                 }
@@ -56,21 +56,21 @@ struct AdvancedDSPView: View {
 
     private var pageHeader: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("ADVANCED DSP")
+            Text("高级 DSP")
                 .font(.bbCaption(9.5))
                 .tracking(2.0)
                 .foregroundStyle(BBColor.textTertiary)
             HStack(alignment: .firstTextBaseline) {
-                Text("Signal chain")
+                Text("信号处理链")
                     .font(.bbTitle(27))
                     .foregroundStyle(BBColor.textPrimary)
                 Spacer()
                 StatusBadge(
-                    text: studio.isCustomized ? "Custom" : studio.selectedPreset.name,
+                    text: studio.isCustomized ? "自定义" : studio.selectedPreset.name,
                     color: studio.selectedPresetAccent
                 )
             }
-            Text("Every stage is live on the offline renderer. Changes re-render the 24 s A/B preview after a short debounce; the limiter at the end can never be bypassed.")
+            Text("每个处理阶段都会实时作用于离线渲染器。参数变化会在短暂防抖后重新渲染 24 秒 A/B 预览；末端的限制器永远无法旁通。")
                 .font(.bbBody(12.5))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)
@@ -81,19 +81,19 @@ struct AdvancedDSPView: View {
     private var chainStrip: some View {
         let p = studio.parameters
         let stages: [(String, String)] = [
-            ("HPF", p.highPassEnabled ? String(format: "%.0f Hz", p.highPassFrequency) : "off"),
-            ("SHELF", p.lowShelfEnabled ? String(format: "%.0f Hz %@", p.lowShelfFrequency, BBFormat.dbNumber(p.lowShelfGainDB)) : "off"),
-            ("BELL", p.bellEnabled ? String(format: "%.0f Hz %@", p.bellFrequency, BBFormat.dbNumber(p.bellGainDB)) : "off"),
+            ("HPF", p.highPassEnabled ? String(format: "%.0f Hz", p.highPassFrequency) : "关"),
+            ("低架", p.lowShelfEnabled ? String(format: "%.0f Hz %@", p.lowShelfFrequency, BBFormat.dbNumber(p.lowShelfGainDB)) : "关"),
+            ("贝尔", p.bellEnabled ? String(format: "%.0f Hz %@", p.bellFrequency, BBFormat.dbNumber(p.bellGainDB)) : "关"),
             ("LR4", String(format: "%.0f Hz", p.lowCrossoverFrequency)),
-            ("WAVE", p.waveformMode.shortTitle),
-            ("HARM", String(format: "%.0f%%", max(p.harmonic2Amount, p.harmonic3Amount) * 100)),
-            ("COMP", String(format: "%.1f:1", p.compressor.ratio)),
-            ("MULTI", p.multibandEnabled ? "on" : "off"),
-            ("CLIP", p.softClipEnabled ? BBFormat.dbNumber(p.softClipDriveDB) : "off"),
-            ("LIMIT", BBFormat.dbNumber(p.limiter.ceilingDB))
+            ("波形", p.waveformMode.shortTitle),
+            ("谐波", String(format: "%.0f%%", max(p.harmonic2Amount, p.harmonic3Amount) * 100)),
+            ("压缩", String(format: "%.1f:1", p.compressor.ratio)),
+            ("多段", p.multibandEnabled ? "开" : "关"),
+            ("削波", p.softClipEnabled ? BBFormat.dbNumber(p.softClipDriveDB) : "关"),
+            ("限制", BBFormat.dbNumber(p.limiter.ceilingDB))
         ]
         return VStack(alignment: .leading, spacing: 8) {
-            Text("OFFLINE PROCESSING ORDER")
+            Text("离线处理顺序")
                 .font(.bbCaption(8.5))
                 .tracking(1.3)
                 .foregroundStyle(BBColor.textTertiary)
@@ -232,66 +232,66 @@ private struct EQAdvancedPanel: View {
         let p = studio.parameters
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Frequency Separation", title: "Magnitude response", trailing: "20–500 Hz")
+                SectionHeader(eyebrow: "分频", title: "幅频响应", trailing: "20–500 Hz")
                 EQCurveView(parameters: p, sampleRate: studio.currentTrack?.sampleRate ?? 44100, accent: accent)
                 HStack(spacing: 6) {
-                    StatusBadge(text: p.highPassEnabled ? "HPF \(String(format: "%.0f Hz", p.highPassFrequency))" : "HPF OFF", color: BBColor.cyan)
-                    StatusBadge(text: "Shelf \(String(format: "%.0f Hz", p.lowShelfFrequency)) \(BBFormat.dbNumber(p.lowShelfGainDB))", color: BBColor.electric)
+                    StatusBadge(text: p.highPassEnabled ? "HPF \(String(format: "%.0f Hz", p.highPassFrequency))" : "HPF 关闭", color: BBColor.cyan)
+                    StatusBadge(text: "低架 \(String(format: "%.0f Hz", p.lowShelfFrequency)) \(BBFormat.dbNumber(p.lowShelfGainDB))", color: BBColor.electric)
                     StatusBadge(text: "Bell \(String(format: "%.1f Hz", p.bellFrequency)) \(BBFormat.dbNumber(p.bellGainDB))", color: BBColor.orange)
                 }
-                NoticeBanner(text: "The orange marker shows the primary bell's centre. 45 Hz is the default centre; narrowing Q focuses that frequency, widening Q shares energy with 30–80 Hz. The curve is computed from the actual biquad coefficients.")
+                NoticeBanner(text: "橙色标记表示主 Bell 的中心频率。默认中心为 45 Hz；收窄 Q 可集中作用于该频率，放宽 Q 则会让能量分布到 30–80 Hz。曲线由实际双二阶滤波器系数计算得出。")
             }
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Stage 1–2", title: "High-pass & low shelf", trailing: "30–80 Hz shaping")
+                SectionHeader(eyebrow: "阶段 1–2", title: "高通与低架滤波", trailing: "30–80 Hz 塑形")
                 StageToggle(
-                    title: "High-pass filter · 24 dB/oct",
-                    subtitle: "Two cascaded RBJ biquads. Clears subsonic power below 30 Hz.",
+                    title: "高通滤波器 · 24 dB/oct",
+                    subtitle: "两级级联 RBJ 双二阶滤波器，用于清除 30 Hz 以下的次声能量。",
                     isOn: flag(\.highPassEnabled),
                     accent: accent
                 )
-                ParamSlider(label: "HPF frequency", value: dbl(\.highPassFrequency), range: 20 ... 80, step: 0.5, accent: BBColor.cyan, valueText: String(format: "%.1f Hz", p.highPassFrequency), icon: "arrow.down.to.line")
-                ParamSlider(label: "HPF Q", value: dbl(\.highPassQ), range: 0.4 ... 1.5, step: 0.01, accent: BBColor.cyan, valueText: String(format: "%.2f", p.highPassQ), icon: "scope")
+                ParamSlider(label: "HPF 截止频率", value: dbl(\.highPassFrequency), range: 20 ... 80, step: 0.5, accent: BBColor.cyan, valueText: String(format: "%.1f Hz", p.highPassFrequency), icon: "arrow.down.to.line")
+                ParamSlider(label: "HPF Q 值", value: dbl(\.highPassQ), range: 0.4 ... 1.5, step: 0.01, accent: BBColor.cyan, valueText: String(format: "%.2f", p.highPassQ), icon: "scope")
                 Divider().background(BBColor.stroke)
                 StageToggle(
-                    title: "Low shelf",
-                    subtitle: "Broad lift under the corner; slope sets how quickly it hands over to the bell.",
+                    title: "低架滤波器",
+                    subtitle: "在转折频率以下提供宽频提升；斜率决定它向 Bell 滤波器过渡的快慢。",
                     isOn: flag(\.lowShelfEnabled),
                     accent: accent
                 )
-                ParamSlider(label: "Shelf frequency", value: dbl(\.lowShelfFrequency), range: 50 ... 140, step: 0.5, accent: BBColor.electric, valueText: String(format: "%.1f Hz", p.lowShelfFrequency), icon: "waveform.path")
-                ParamSlider(label: "Shelf gain", value: dbl(\.lowShelfGainDB), range: 0 ... 9, step: 0.1, accent: BBColor.electric, valueText: BBFormat.dbNumber(p.lowShelfGainDB) + " dB", icon: "plus.circle")
-                ParamSlider(label: "Shelf slope", value: dbl(\.lowShelfSlope), range: 0.4 ... 1.2, step: 0.01, accent: BBColor.electric, valueText: String(format: "%.2f", p.lowShelfSlope), icon: "triangle")
+                ParamSlider(label: "低架频率", value: dbl(\.lowShelfFrequency), range: 50 ... 140, step: 0.5, accent: BBColor.electric, valueText: String(format: "%.1f Hz", p.lowShelfFrequency), icon: "waveform.path")
+                ParamSlider(label: "低架增益", value: dbl(\.lowShelfGainDB), range: 0 ... 9, step: 0.1, accent: BBColor.electric, valueText: BBFormat.dbNumber(p.lowShelfGainDB) + " dB", icon: "plus.circle")
+                ParamSlider(label: "低架斜率", value: dbl(\.lowShelfSlope), range: 0.4 ... 1.2, step: 0.01, accent: BBColor.electric, valueText: String(format: "%.2f", p.lowShelfSlope), icon: "triangle")
             }
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Stage 3", title: "Primary bell · 45 Hz", trailing: String(format: "BW ≈ %.0f Hz", p.bellFrequency / max(p.bellQ, 0.01)))
+                SectionHeader(eyebrow: "阶段 3", title: "主 Bell · 45 Hz", trailing: String(format: "带宽 ≈ %.0f Hz", p.bellFrequency / max(p.bellQ, 0.01)))
                 StageToggle(
-                    title: "Bell 1",
-                    subtitle: "The main frequency-selective drive control. Centre 45 Hz by default.",
+                    title: "主 Bell（Bell 1）",
+                    subtitle: "主要的频率选择性驱动控制，默认中心频率为 45 Hz。",
                     isOn: flag(\.bellEnabled),
                     accent: accent
                 )
-                ParamSlider(label: "Centre frequency", value: dbl(\.bellFrequency), range: PresetLibrary.centerFrequencyRange, step: 0.5, accent: BBColor.orange, valueText: String(format: "%.1f Hz", p.bellFrequency), icon: "scope")
-                ParamSlider(label: "Gain", value: dbl(\.bellGainDB), range: 0 ... 9, step: 0.1, accent: BBColor.orange, valueText: BBFormat.dbNumber(p.bellGainDB) + " dB", icon: "plus.circle")
-                ParamSlider(label: "Q / bandwidth", value: dbl(\.bellQ), range: 0.4 ... 4.0, step: 0.01, accent: BBColor.orange, valueText: String(format: "Q %.2f", p.bellQ), icon: "arrow.left.and.right")
+                ParamSlider(label: "中心频率", value: dbl(\.bellFrequency), range: PresetLibrary.centerFrequencyRange, step: 0.5, accent: BBColor.orange, valueText: String(format: "%.1f Hz", p.bellFrequency), icon: "scope")
+                ParamSlider(label: "增益", value: dbl(\.bellGainDB), range: 0 ... 9, step: 0.1, accent: BBColor.orange, valueText: BBFormat.dbNumber(p.bellGainDB) + " dB", icon: "plus.circle")
+                ParamSlider(label: "Q / 带宽", value: dbl(\.bellQ), range: 0.4 ... 4.0, step: 0.01, accent: BBColor.orange, valueText: String(format: "Q %.2f", p.bellQ), icon: "arrow.left.and.right")
                 HStack(spacing: 8) {
-                    ChipButton(title: "Back to 45 Hz", isSelected: abs(p.bellFrequency - 45) < 0.26, tint: BBColor.orange) {
+                    ChipButton(title: "回到 45 Hz", isSelected: abs(p.bellFrequency - 45) < 0.26, tint: BBColor.orange) {
                         studio.setCenterFrequency(45)
                     }
-                    ChipButton(title: "Narrow · Q 2.4", isSelected: abs(p.bellQ - 2.4) < 0.03, tint: BBColor.electric) {
+                    ChipButton(title: "窄带 · Q 2.4", isSelected: abs(p.bellQ - 2.4) < 0.03, tint: BBColor.electric) {
                         var np = studio.parameters
                         np.bellQ = 2.4
                         studio.parameters = np.sanitized
                     }
-                    ChipButton(title: "Wide · Q 0.8", isSelected: abs(p.bellQ - 0.8) < 0.03, tint: BBColor.electric) {
+                    ChipButton(title: "宽带 · Q 0.8", isSelected: abs(p.bellQ - 0.8) < 0.03, tint: BBColor.electric) {
                         var np = studio.parameters
                         np.bellQ = 0.8
                         studio.parameters = np.sanitized
                     }
                 }
-                Text("Approximate −3 dB bandwidth is f₀ / Q. Lower Q lifts neighbouring bass notes; higher Q targets 45 Hz more exclusively, which often needs more gain for the same audible weight.")
+                Text("近似 −3 dB 带宽为 f₀ / Q。较低的 Q 会同时抬升邻近低音；较高的 Q 更集中作用于 45 Hz，通常需要更高增益才能获得相同的听感量感。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
@@ -300,19 +300,19 @@ private struct EQAdvancedPanel: View {
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Stage 4", title: "Secondary bell & crossover", trailing: "Stereo-linked")
+                SectionHeader(eyebrow: "阶段 4", title: "次 Bell 与分频", trailing: "立体声联动")
                 StageToggle(
-                    title: "Bell 2",
-                    subtitle: "Optional second band for upper-bass contour or taming a resonance.",
+                    title: "次 Bell（Bell 2）",
+                    subtitle: "可选的第二频段，用于塑造中低频轮廓或抑制谐振。",
                     isOn: flag(\.bell2Enabled),
                     accent: accent
                 )
-                ParamSlider(label: "Frequency", value: dbl(\.bell2Frequency), range: 80 ... 420, step: 1, accent: BBColor.cyan, valueText: String(format: "%.0f Hz", p.bell2Frequency))
-                ParamSlider(label: "Gain", value: dbl(\.bell2GainDB), range: -8 ... 8, step: 0.1, accent: BBColor.cyan, valueText: BBFormat.dbNumber(p.bell2GainDB) + " dB")
+                ParamSlider(label: "频率", value: dbl(\.bell2Frequency), range: 80 ... 420, step: 1, accent: BBColor.cyan, valueText: String(format: "%.0f Hz", p.bell2Frequency))
+                ParamSlider(label: "增益", value: dbl(\.bell2GainDB), range: -8 ... 8, step: 0.1, accent: BBColor.cyan, valueText: BBFormat.dbNumber(p.bell2GainDB) + " dB")
                 ParamSlider(label: "Q", value: dbl(\.bell2Q), range: 0.4 ... 4.0, step: 0.01, accent: BBColor.cyan, valueText: String(format: "Q %.2f", p.bell2Q))
                 Divider().background(BBColor.stroke)
-                ParamSlider(label: "LR4 crossover", value: dbl(\.lowCrossoverFrequency), range: 90 ... 240, step: 1, accent: BBColor.lime, valueText: String(format: "%.0f Hz", p.lowCrossoverFrequency), icon: "arrow.triangle.branch")
-                Text("Linkwitz-Riley 4th-order split (two cascaded Butterworth stages per side). Only the low band below \(String(format: "%.0f", p.lowCrossoverFrequency)) Hz goes through waveform shaping, harmonic generation, transient design and the multiband compressor. The high band is recombined phase-coherently.")
+                ParamSlider(label: "LR4 分频点", value: dbl(\.lowCrossoverFrequency), range: 90 ... 240, step: 1, accent: BBColor.lime, valueText: String(format: "%.0f Hz", p.lowCrossoverFrequency), icon: "arrow.triangle.branch")
+                Text("Linkwitz-Riley 四阶分频（每侧两级级联 Butterworth 滤波器）。只有 \(String(format: "%.0f", p.lowCrossoverFrequency)) Hz 以下的低频段会经过波形塑形、谐波生成、瞬态设计与多段压缩；高频段随后以相位一致的方式重新合并。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
@@ -321,10 +321,10 @@ private struct EQAdvancedPanel: View {
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Gain Staging", title: "Input & output trim", trailing: "dBFS")
-                ParamSlider(label: "Input gain", value: dbl(\.inputGainDB), range: -12 ... 12, step: 0.5, accent: BBColor.amber, valueText: BBFormat.dbNumber(p.inputGainDB) + " dB", icon: "arrow.down.right")
-                ParamSlider(label: "Output gain", value: dbl(\.outputGainDB), range: -12 ... 6, step: 0.5, accent: BBColor.amber, valueText: BBFormat.dbNumber(p.outputGainDB) + " dB", icon: "arrow.up.right")
-                Text("Useful when a preset's distortion is driven into the limiter too hard. Lower input gain feeds the waveshaper less; the limiter ceiling remains fixed.")
+                SectionHeader(eyebrow: "增益分级", title: "输入与输出增益", trailing: "dBFS")
+                ParamSlider(label: "输入增益", value: dbl(\.inputGainDB), range: -12 ... 12, step: 0.5, accent: BBColor.amber, valueText: BBFormat.dbNumber(p.inputGainDB) + " dB", icon: "arrow.down.right")
+                ParamSlider(label: "输出增益", value: dbl(\.outputGainDB), range: -12 ... 6, step: 0.5, accent: BBColor.amber, valueText: BBFormat.dbNumber(p.outputGainDB) + " dB", icon: "arrow.up.right")
+                Text("当预设的失真把信号过度驱入限制器时，可用此项调节。降低输入增益会减少送入波形整形器的电平；限制器上限保持不变。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
@@ -379,8 +379,8 @@ private struct WaveAdvancedPanel: View {
         let p = studio.parameters
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Stage 5 · Waveform Processing", title: "Low-band transfer", trailing: p.waveformMode.shortTitle.uppercased())
-                Text("All five families run on the separated low band only. Choose a shape, then set drive (how hard the curve is pushed) and mix (dry/wet within the band).")
+                SectionHeader(eyebrow: "阶段 5 · 波形处理", title: "低频段传递曲线", trailing: p.waveformMode.shortTitle)
+                Text("五种波形类型都只作用于分离后的低频段。先选择波形，再设置驱动（推入曲线的力度）与混合（频段内的干/湿比例）。")
                     .font(.bbBody(12))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
@@ -423,21 +423,21 @@ private struct WaveAdvancedPanel: View {
                     }
                 }
                 if p.waveformMode == .harmonicExcitation {
-                    NoticeBanner(text: "Harmonic Excitation bypasses the waveshaper and builds 2nd/3rd harmonics directly from the low band. Drive has no effect in this mode; adjust the harmonic amounts below.", icon: "info.circle", tint: BBColor.cyan)
+                    NoticeBanner(text: "谐波激励会绕过波形整形器，直接从低频段合成 2 次/3 次谐波。此模式下「驱动」无效，请调整下方的谐波量。", icon: "info.circle", tint: BBColor.cyan)
                 } else if p.waveformMode == .pure {
-                    NoticeBanner(text: "Pure Sine Path keeps the low band linear: drive and mix are ignored.", icon: "info.circle", tint: BBColor.cyan)
+                    NoticeBanner(text: "纯正弦通路保持低频段线性：驱动与混合参数会被忽略。", icon: "info.circle", tint: BBColor.cyan)
                 }
-                ParamSlider(label: "Drive", value: dbl(\.waveformDrive), range: 0 ... 1, step: 0.01, accent: accent, valueText: String(format: "%.2f", p.waveformDrive), icon: "flame")
-                ParamSlider(label: "Dry / wet mix", value: dbl(\.waveformMix), range: 0 ... 1, step: 0.01, accent: accent, valueText: BBFormat.percent(p.waveformMix * 100), icon: "slider.horizontal.2.square")
+                ParamSlider(label: "驱动", value: dbl(\.waveformDrive), range: 0 ... 1, step: 0.01, accent: accent, valueText: String(format: "%.2f", p.waveformDrive), icon: "flame")
+                ParamSlider(label: "干 / 湿混合", value: dbl(\.waveformMix), range: 0 ... 1, step: 0.01, accent: accent, valueText: BBFormat.percent(p.waveformMix * 100), icon: "slider.horizontal.2.square")
             }
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Stage 6", title: "Harmonic excitation", trailing: "45 → 90 / 135 / 180 Hz")
-                ParamSlider(label: "2nd harmonic · 90 Hz at 45 Hz f₀", value: dbl(\.harmonic2Amount), range: 0 ... 1, step: 0.01, accent: BBColor.cyan, valueText: String(format: "%.2f", p.harmonic2Amount), icon: "2.circle")
-                ParamSlider(label: "3rd harmonic · 135 Hz at 45 Hz f₀", value: dbl(\.harmonic3Amount), range: 0 ... 1, step: 0.01, accent: BBColor.orange, valueText: String(format: "%.2f", p.harmonic3Amount), icon: "3.circle")
-                ParamSlider(label: "Harmonic mix", value: dbl(\.harmonicMix), range: 0 ... 1, step: 0.01, accent: accent, valueText: BBFormat.percent(p.harmonicMix * 100), icon: "wave.3.right")
-                Text("H2 is derived from x² with a DC blocker; H3 uses the Chebyshev term 4x³ − 3x with a bounded input; H4 is the 180 Hz component, generated indirectly through the shaper when it is active. The harmonic stage is additive and always DC-free.")
+                SectionHeader(eyebrow: "阶段 6", title: "谐波激励", trailing: "45 → 90 / 135 / 180 Hz")
+                ParamSlider(label: "2 次谐波 · 基频 45 Hz 时为 90 Hz", value: dbl(\.harmonic2Amount), range: 0 ... 1, step: 0.01, accent: BBColor.cyan, valueText: String(format: "%.2f", p.harmonic2Amount), icon: "2.circle")
+                ParamSlider(label: "3 次谐波 · 基频 45 Hz 时为 135 Hz", value: dbl(\.harmonic3Amount), range: 0 ... 1, step: 0.01, accent: BBColor.orange, valueText: String(format: "%.2f", p.harmonic3Amount), icon: "3.circle")
+                ParamSlider(label: "谐波混合", value: dbl(\.harmonicMix), range: 0 ... 1, step: 0.01, accent: accent, valueText: BBFormat.percent(p.harmonicMix * 100), icon: "wave.3.right")
+                Text("H2 由 x² 结合隔直器生成；H3 使用有界输入下的切比雪夫项 4x³ − 3x；H4 为 180 Hz 分量，在整形器启用时由其间接生成。谐波阶段为叠加式处理，始终去除直流。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
@@ -446,19 +446,19 @@ private struct WaveAdvancedPanel: View {
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(eyebrow: "Waveform Lab · 45 Hz", title: "Shape comparison", trailing: String(format: "Drive %.2f · wet 100%%", max(p.waveformDrive, 0.0001)))
-                Text("Each row runs a steady 45 Hz sine (amplitude 0.5, 44.1 kHz) through the selected waveform curve only. Same fundamental, same drive — only the shape changes.")
+                SectionHeader(eyebrow: "波形实验室 · 45 Hz", title: "波形对比", trailing: String(format: "驱动 %.2f · 湿声 100%%", max(p.waveformDrive, 0.0001)))
+                Text("每一行都只将稳定的 45 Hz 正弦波（幅度 0.5，44.1 kHz）送入对应波形曲线。基频与驱动相同，仅波形形状不同。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 0) {
                     HStack {
-                        Text("SHAPE")
+                        Text("波形")
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text("RMS")
                             .frame(width: 44, alignment: .trailing)
-                        Text("CREST")
+                        Text("波峰因数")
                             .frame(width: 42, alignment: .trailing)
                         Text("THD")
                             .frame(width: 44, alignment: .trailing)
@@ -512,7 +512,7 @@ private struct WaveAdvancedPanel: View {
                         }
                     }
                 }
-                NoticeBanner(text: "RMS, crest and THD describe this digital waveshaping stage only. They do not establish which shape produces the largest real cone excursion — that depends on the loudspeaker, enclosure and protection DSP, and no mechanical sensor is connected here.", icon: "exclamationmark.triangle", tint: BBColor.amber)
+                NoticeBanner(text: "RMS、波峰因数与 THD 仅描述这一数字波形整形阶段，并不能确定哪种波形会产生最大的真实振膜位移——那取决于扬声器、箱体与保护 DSP，且此处未连接任何机械传感器。", icon: "exclamationmark.triangle", tint: BBColor.amber)
             }
             .glassCard(padding: 15)
         }
@@ -552,72 +552,72 @@ private struct DynamicsAdvancedPanel: View {
         let p = studio.parameters
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Stage 9", title: "Full-band compressor", trailing: String(format: "%.1f:1 · %@", p.compressor.ratio, BBFormat.dbNumber(p.compressor.makeupDB)) + " makeup")
+                SectionHeader(eyebrow: "阶段 9", title: "全频段压缩器", trailing: String(format: "%.1f:1 · %@", p.compressor.ratio, BBFormat.dbNumber(p.compressor.makeupDB)) + " 补偿")
                 StageToggle(
-                    title: "Compressor",
-                    subtitle: "Stereo-linked RMS-style peak detector with soft knee. Tames wide peaks so sustained low end can sit forward.",
+                    title: "压缩器",
+                    subtitle: "立体声联动的 RMS 风格峰值检测器，带软拐点。可收敛过宽的峰值，让持续低频更靠前。",
                     isOn: flag(\.compressor.enabled),
                     accent: accent
                 )
-                ParamSlider(label: "Threshold", value: dbl(\.compressor.thresholdDB), range: -36 ... 0, step: 0.5, accent: accent, valueText: BBFormat.dbNumber(p.compressor.thresholdDB) + " dB", icon: "minus.circle")
-                ParamSlider(label: "Ratio", value: dbl(\.compressor.ratio), range: 1 ... 8, step: 0.1, accent: accent, valueText: String(format: "%.1f : 1", p.compressor.ratio), icon: "divide.circle")
-                ParamSlider(label: "Attack", value: dbl(\.compressor.attackMs), range: 1 ... 60, step: 0.5, accent: BBColor.cyan, valueText: String(format: "%.1f ms", p.compressor.attackMs), icon: "timer")
-                ParamSlider(label: "Release", value: dbl(\.compressor.releaseMs), range: 20 ... 400, step: 1, accent: BBColor.cyan, valueText: String(format: "%.0f ms", p.compressor.releaseMs), icon: "timer.circle")
-                ParamSlider(label: "Knee", value: dbl(\.compressor.kneeDB), range: 0 ... 18, step: 0.5, accent: accent, valueText: String(format: "%.1f dB", p.compressor.kneeDB), icon: "curve")
-                ParamSlider(label: "Makeup gain", value: dbl(\.compressor.makeupDB), range: 0 ... 14, step: 0.5, accent: BBColor.amber, valueText: BBFormat.dbNumber(p.compressor.makeupDB) + " dB", icon: "plus.circle")
-                NoticeBanner(text: "Auto makeup is deliberately off. Raising makeup or lowering the threshold raises low-band RMS, but it also spends headroom: judge the result by the low-band energy and peak figures in Analysis, not by loudness alone.", icon: "info.circle", tint: BBColor.textSecondary)
+                ParamSlider(label: "阈值", value: dbl(\.compressor.thresholdDB), range: -36 ... 0, step: 0.5, accent: accent, valueText: BBFormat.dbNumber(p.compressor.thresholdDB) + " dB", icon: "minus.circle")
+                ParamSlider(label: "压缩比", value: dbl(\.compressor.ratio), range: 1 ... 8, step: 0.1, accent: accent, valueText: String(format: "%.1f : 1", p.compressor.ratio), icon: "divide.circle")
+                ParamSlider(label: "启动时间", value: dbl(\.compressor.attackMs), range: 1 ... 60, step: 0.5, accent: BBColor.cyan, valueText: String(format: "%.1f ms", p.compressor.attackMs), icon: "timer")
+                ParamSlider(label: "释放时间", value: dbl(\.compressor.releaseMs), range: 20 ... 400, step: 1, accent: BBColor.cyan, valueText: String(format: "%.0f ms", p.compressor.releaseMs), icon: "timer.circle")
+                ParamSlider(label: "拐点", value: dbl(\.compressor.kneeDB), range: 0 ... 18, step: 0.5, accent: accent, valueText: String(format: "%.1f dB", p.compressor.kneeDB), icon: "curve")
+                ParamSlider(label: "补偿增益", value: dbl(\.compressor.makeupDB), range: 0 ... 14, step: 0.5, accent: BBColor.amber, valueText: BBFormat.dbNumber(p.compressor.makeupDB) + " dB", icon: "plus.circle")
+                NoticeBanner(text: "自动补偿已被刻意关闭。提高补偿或降低阈值虽然会提升低频段 RMS，但也会消耗动态余量：请依据「分析」中的低频能量与峰值数据判断结果，而不要只看响度。", icon: "info.circle", tint: BBColor.textSecondary)
             }
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Stage 8", title: "Multiband low compressor", trailing: p.multibandEnabled ? "LOW BAND ONLY" : "BYPASSED")
+                SectionHeader(eyebrow: "阶段 8", title: "多段低频压缩器", trailing: p.multibandEnabled ? "仅低频段" : "已旁通")
                 StageToggle(
-                    title: "Multiband processing",
-                    subtitle: "Compresses only the band below the LR4 crossover before recombining with the untouched high band.",
+                    title: "多段处理",
+                    subtitle: "仅压缩 LR4 分频点以下的频段，再与未处理的高频段合并。",
                     isOn: flag(\.multibandEnabled),
                     accent: accent
                 )
                 StageToggle(
-                    title: "Low-band compressor",
-                    subtitle: "Fast attack / medium release; keeps the waveform stage's output dense.",
+                    title: "低频段压缩器",
+                    subtitle: "快速启动 / 中等释放，使波形处理级的输出更紧实。",
                     isOn: flag(\.lowBandCompressor.enabled),
                     accent: accent
                 )
-                ParamSlider(label: "Threshold", value: dbl(\.lowBandCompressor.thresholdDB), range: -36 ... 0, step: 0.5, accent: BBColor.cyan, valueText: BBFormat.dbNumber(p.lowBandCompressor.thresholdDB) + " dB")
-                ParamSlider(label: "Ratio", value: dbl(\.lowBandCompressor.ratio), range: 1 ... 8, step: 0.1, accent: BBColor.cyan, valueText: String(format: "%.1f : 1", p.lowBandCompressor.ratio))
-                ParamSlider(label: "Attack", value: dbl(\.lowBandCompressor.attackMs), range: 0.5 ... 40, step: 0.5, accent: accent, valueText: String(format: "%.1f ms", p.lowBandCompressor.attackMs))
-                ParamSlider(label: "Release", value: dbl(\.lowBandCompressor.releaseMs), range: 20 ... 400, step: 1, accent: accent, valueText: String(format: "%.0f ms", p.lowBandCompressor.releaseMs))
-                ParamSlider(label: "Knee", value: dbl(\.lowBandCompressor.kneeDB), range: 0 ... 18, step: 0.5, accent: accent, valueText: String(format: "%.1f dB", p.lowBandCompressor.kneeDB))
-                ParamSlider(label: "Makeup gain", value: dbl(\.lowBandCompressor.makeupDB), range: 0 ... 14, step: 0.5, accent: BBColor.amber, valueText: BBFormat.dbNumber(p.lowBandCompressor.makeupDB) + " dB")
+                ParamSlider(label: "阈值", value: dbl(\.lowBandCompressor.thresholdDB), range: -36 ... 0, step: 0.5, accent: BBColor.cyan, valueText: BBFormat.dbNumber(p.lowBandCompressor.thresholdDB) + " dB")
+                ParamSlider(label: "压缩比", value: dbl(\.lowBandCompressor.ratio), range: 1 ... 8, step: 0.1, accent: BBColor.cyan, valueText: String(format: "%.1f : 1", p.lowBandCompressor.ratio))
+                ParamSlider(label: "启动时间", value: dbl(\.lowBandCompressor.attackMs), range: 0.5 ... 40, step: 0.5, accent: accent, valueText: String(format: "%.1f ms", p.lowBandCompressor.attackMs))
+                ParamSlider(label: "释放时间", value: dbl(\.lowBandCompressor.releaseMs), range: 20 ... 400, step: 1, accent: accent, valueText: String(format: "%.0f ms", p.lowBandCompressor.releaseMs))
+                ParamSlider(label: "拐点", value: dbl(\.lowBandCompressor.kneeDB), range: 0 ... 18, step: 0.5, accent: accent, valueText: String(format: "%.1f dB", p.lowBandCompressor.kneeDB))
+                ParamSlider(label: "补偿增益", value: dbl(\.lowBandCompressor.makeupDB), range: 0 ... 14, step: 0.5, accent: BBColor.amber, valueText: BBFormat.dbNumber(p.lowBandCompressor.makeupDB) + " dB")
             }
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Stages 7 & 10", title: "Transient & soft clipper", trailing: "Low band / full band")
-                ParamSlider(label: "Transient amount", value: dbl(\.transientAmount), range: -1 ... 1, step: 0.01, accent: BBColor.orange, valueText: String(format: "%+.2f", p.transientAmount), icon: "bolt")
-                Text("Positive values emphasise the first cycles of each low-band attack for punch; negative values round the attack and lean on sustain. Applied to the low band only.")
+                SectionHeader(eyebrow: "阶段 7 与 10", title: "瞬态与软削波", trailing: "低频段 / 全频段")
+                ParamSlider(label: "瞬态量", value: dbl(\.transientAmount), range: -1 ... 1, step: 0.01, accent: BBColor.orange, valueText: String(format: "%+.2f", p.transientAmount), icon: "bolt")
+                Text("正值会强化每次低频起音的起始周期以增加冲击感；负值会圆滑起音并偏向持续段。仅作用于低频段。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
                     .fixedSize(horizontal: false, vertical: true)
                 Divider().background(BBColor.stroke)
                 StageToggle(
-                    title: "Soft clipper",
-                    subtitle: "Smooth tanh-style ceiling after the full-band compressor. Adds density but also adds harmonics.",
+                    title: "软削波器",
+                    subtitle: "全频段压缩器之后的平滑 tanh 式上限整形，可增加密度，但也会增加谐波。",
                     isOn: flag(\.softClipEnabled),
                     accent: accent
                 )
-                ParamSlider(label: "Soft-clip drive", value: dbl(\.softClipDriveDB), range: 0 ... 6, step: 0.1, accent: BBColor.orange, valueText: BBFormat.dbNumber(p.softClipDriveDB) + " dB", icon: "flame")
-                ParamSlider(label: "Dry / wet mix", value: dbl(\.softClipMix), range: 0 ... 1, step: 0.01, accent: BBColor.orange, valueText: BBFormat.percent(p.softClipMix * 100))
+                ParamSlider(label: "软削波驱动", value: dbl(\.softClipDriveDB), range: 0 ... 6, step: 0.1, accent: BBColor.orange, valueText: BBFormat.dbNumber(p.softClipDriveDB) + " dB", icon: "flame")
+                ParamSlider(label: "干 / 湿混合", value: dbl(\.softClipMix), range: 0 ... 1, step: 0.01, accent: BBColor.orange, valueText: BBFormat.percent(p.softClipMix * 100))
             }
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Stage 11 · Final", title: "True-peak limiter", trailing: "ALWAYS ON")
-                NoticeBanner(text: "The limiter cannot be disabled in the editor. It uses 4× cubic interpolation for inter-sample peak detection, instantaneous attack and an exponential release, then clamps the final sample. Its ceiling is capped at −0.1 dBFS.", icon: "lock.shield", tint: BBColor.green)
-                ParamSlider(label: "Ceiling", value: dbl(\.limiter.ceilingDB), range: -4 ... -0.1, step: 0.05, accent: BBColor.lime, valueText: BBFormat.dbNumber(p.limiter.ceilingDB, digits: 2) + " dBFS", icon: "arrow.down.to.line")
-                ParamSlider(label: "Release", value: dbl(\.limiter.releaseMs), range: 20 ... 300, step: 1, accent: BBColor.lime, valueText: String(format: "%.0f ms", p.limiter.releaseMs), icon: "timer")
-                Text("Leave headroom: the Maximum Excursion and Sound Party presets sit around −1.2 to −1.3 dBFS. A lower ceiling costs a little drive level but leaves the target speaker's own protection DSP more room before it intervenes.")
+                SectionHeader(eyebrow: "阶段 11 · 最终", title: "真峰值限制器", trailing: "始终开启")
+                NoticeBanner(text: "限制器在此编辑器中无法关闭。它使用 4× 三次插值检测采样间峰值，采用瞬时启动与指数释放，最后对输出采样进行钳位。上限最高为 −0.1 dBFS。", icon: "lock.shield", tint: BBColor.green)
+                ParamSlider(label: "上限", value: dbl(\.limiter.ceilingDB), range: -4 ... -0.1, step: 0.05, accent: BBColor.lime, valueText: BBFormat.dbNumber(p.limiter.ceilingDB, digits: 2) + " dBFS", icon: "arrow.down.to.line")
+                ParamSlider(label: "释放时间", value: dbl(\.limiter.releaseMs), range: 20 ... 300, step: 1, accent: BBColor.lime, valueText: String(format: "%.0f ms", p.limiter.releaseMs), icon: "timer")
+                Text("保留余量：「最大冲程」与「Sound Party 优化」预设的上限设在约 −1.2 至 −1.3 dBFS。降低上限会牺牲少量驱动电平，但能给目标音箱自身的保护 DSP 留出更大空间，减少其提前介入。")
                     .font(.bbBody(11.5))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
@@ -640,11 +640,11 @@ private struct AnalysisAdvancedPanel: View {
         let hasData = m.frameCount > 0
         VStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "Input Analysis", title: "Whole-file digital metrics", trailing: hasData ? "\(Int(m.sampleRate)) Hz" : "NO FILE")
+                SectionHeader(eyebrow: "输入分析", title: "整文件数字指标", trailing: hasData ? "\(Int(m.sampleRate)) Hz" : "无文件")
                 if studio.isAnalyzing {
                     HStack(spacing: 9) {
                         ProgressView().tint(BBColor.orange)
-                        Text("Analysing \(Int(studio.analysisProgress * 100))% · streaming FFT, bounded memory")
+                        Text("分析中 \(Int(studio.analysisProgress * 100))% · 流式 FFT，内存受限")
                             .font(.bbBody(12))
                             .foregroundStyle(BBColor.textSecondary)
                     }
@@ -652,7 +652,7 @@ private struct AnalysisAdvancedPanel: View {
                 } else if hasData {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("FUNDAMENTAL")
+                            Text("基频")
                                 .font(.bbCaption(8.5))
                                 .tracking(1.1)
                                 .foregroundStyle(BBColor.textTertiary)
@@ -661,7 +661,7 @@ private struct AnalysisAdvancedPanel: View {
                                 .foregroundStyle(accent)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("LOW-FREQ SHARE")
+                            Text("低频占比")
                                 .font(.bbCaption(8.5))
                                 .tracking(1.1)
                                 .foregroundStyle(BBColor.textTertiary)
@@ -672,14 +672,14 @@ private struct AnalysisAdvancedPanel: View {
                         Spacer(minLength: 0)
                     }
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                        MetricTile(label: "Peak", value: BBFormat.dbNumber(m.peakDBFS), unit: "dBFS", accent: BBColor.orange, icon: "arrow.up.to.line")
+                        MetricTile(label: "峰值", value: BBFormat.dbNumber(m.peakDBFS), unit: "dBFS", accent: BBColor.orange, icon: "arrow.up.to.line")
                         MetricTile(label: "RMS", value: BBFormat.dbNumber(m.rmsDBFS), unit: "dBFS", accent: accent, icon: "waveform")
-                        MetricTile(label: "Crest factor", value: BBFormat.dbNumber(m.crestFactorDB), unit: "dB", accent: BBColor.cyan, icon: "arrow.up.and.down")
-                        MetricTile(label: "True peak est.", value: BBFormat.dbNumber(m.truePeakEstimateDBFS), unit: "dBFS", accent: BBColor.green, icon: "shield.lefthalf.filled")
-                        MetricTile(label: "THD est.", value: BBFormat.percent(m.thdEstimatePercent, digits: 1), accent: BBColor.amber, icon: "wave.3.right")
-                        MetricTile(label: "Low-band RMS", value: BBFormat.dbNumber(m.lowBandEnergyDBFS), unit: "dBFS", accent: BBColor.orange, icon: "speaker.wave.1")
+                        MetricTile(label: "波峰因数", value: BBFormat.dbNumber(m.crestFactorDB), unit: "dB", accent: BBColor.cyan, icon: "arrow.up.and.down")
+                        MetricTile(label: "真峰值估算", value: BBFormat.dbNumber(m.truePeakEstimateDBFS), unit: "dBFS", accent: BBColor.green, icon: "shield.lefthalf.filled")
+                        MetricTile(label: "THD 估算", value: BBFormat.percent(m.thdEstimatePercent, digits: 1), accent: BBColor.amber, icon: "wave.3.right")
+                        MetricTile(label: "低频段 RMS", value: BBFormat.dbNumber(m.lowBandEnergyDBFS), unit: "dBFS", accent: BBColor.orange, icon: "speaker.wave.1")
                     }
-                    Text("Whole file: \(m.frameCount) frames · \(BBFormat.time(m.durationSeconds)) · \(m.channelCount == 1 ? "mono source folded to stereo" : "\(m.channelCount) channels folded to stereo"). Metrics are digital; no acoustic response is measured.")
+                    Text("整文件：\(m.frameCount) 帧 · \(BBFormat.time(m.durationSeconds)) · \(m.channelCount == 1 ? "单声道源混合为立体声" : "\(m.channelCount) 声道混合为立体声")。所有指标均为数字域计算，未测量声学响应。")
                         .font(.bbBody(11))
                         .foregroundStyle(BBColor.textSecondary)
                         .lineSpacing(2)
@@ -687,8 +687,8 @@ private struct AnalysisAdvancedPanel: View {
                 } else {
                     EmptyStateView(
                         icon: "chart.bar.xaxis",
-                        title: "No analysis yet",
-                        message: "Import a track on the Studio page. Analysis runs once per file and reports whole-file peak, RMS, crest, THD, harmonic structure and six low-frequency bands."
+                        title: "尚未分析",
+                        message: "请在工作台导入一首音频。每个文件会分析一次，报告整文件的峰值、RMS、波峰因数、THD、谐波结构及六个低频频段。"
                     )
                 }
             }
@@ -706,7 +706,7 @@ private struct AnalysisAdvancedPanel: View {
         let maxEnergy = m.bandEnergies.map { $0.energyDBFS }.max() ?? -60
         let floorRef = min(-60, maxEnergy - 30)
         return VStack(alignment: .leading, spacing: 11) {
-            SectionHeader(eyebrow: "Frequency Energy", title: "20–150 Hz bands", trailing: "dBFS · share")
+            SectionHeader(eyebrow: "频率能量", title: "20–150 Hz 分频段", trailing: "dBFS · 占比")
             ForEach(m.bandEnergies) { band in
                 let isFocus = band.id == "40-50"
                 let level = ((band.energyDBFS - floorRef) / 30).clamped(to: 0 ... 1)
@@ -741,7 +741,7 @@ private struct AnalysisAdvancedPanel: View {
                             .frame(width: 46, alignment: .trailing)
                     }
                     if isFocus {
-                        Text("45 Hz study band")
+                        Text("45 Hz 研究频段")
                             .font(.bbCaption(8.5))
                             .foregroundStyle(BBColor.orange.opacity(0.85))
                             .padding(.leading, 62)
@@ -749,14 +749,14 @@ private struct AnalysisAdvancedPanel: View {
                 }
                 .padding(.vertical, 1)
             }
-            NoticeBanner(text: "Bars are scaled from \(String(format: "%.0f", floorRef)) to \(String(format: "%.0f", floorRef + 30)) dBFS for readability. The 40–50 Hz band contains the default 45 Hz centre; share is relative to total 20 Hz–20 kHz power.")
+            NoticeBanner(text: "为便于阅读，条形图刻度范围为 \(String(format: "%.0f", floorRef)) 至 \(String(format: "%.0f", floorRef + 30)) dBFS。40–50 Hz 频段包含默认的 45 Hz 中心频率；占比相对于 20 Hz–20 kHz 总功率计算。")
         }
         .glassCard(padding: 15)
     }
 
     private func harmonicDistributionCard(_ m: AudioMetrics) -> some View {
         VStack(alignment: .leading, spacing: 11) {
-            SectionHeader(eyebrow: "Harmonic Distribution", title: "Fundamental & overtones", trailing: "REL. dB · LEVEL dBFS")
+            SectionHeader(eyebrow: "谐波分布", title: "基频与泛音", trailing: "相对 dB · 电平 dBFS")
             HarmonicBarsView(harmonics: m.harmonics, accent: studio.selectedPresetAccent)
             HStack(spacing: 7) {
                 ForEach(m.harmonics.prefix(4)) { h in
@@ -777,7 +777,7 @@ private struct AnalysisAdvancedPanel: View {
                     .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(BBColor.stroke, lineWidth: 0.8))
                 }
             }
-            Text("Harmonics are estimated from the average spectrum at integer multiples of the detected fundamental. A 45 Hz fundamental produces partials at 90, 135, 180, 225 and 270 Hz.")
+            Text("谐波由平均频谱在检测到的基频整数倍处估算。45 Hz 基频对应的分音位于 90、135、180、225 和 270 Hz。")
                 .font(.bbBody(11.5))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)
@@ -788,21 +788,21 @@ private struct AnalysisAdvancedPanel: View {
 
     private var comparisonCard: some View {
         VStack(alignment: .leading, spacing: 11) {
-            SectionHeader(eyebrow: "Processing Comparison", title: "Original → processed preview", trailing: studio.previewPair == nil ? "NO PREVIEW" : "24 s EXCERPT")
+            SectionHeader(eyebrow: "处理对比", title: "原声 → 处理后预览", trailing: studio.previewPair == nil ? "无预览" : "24 秒片段")
             if let after = studio.previewProcessedMetrics, studio.metrics.frameCount > 0 {
                 let before = studio.metrics
                 VStack(spacing: 0) {
                     comparisonHeader
-                    comparisonRow("Low-band RMS", BBFormat.dbNumber(before.lowBandEnergyDBFS), BBFormat.dbNumber(after.lowBandEnergyDBFS), tint: BBColor.orange)
-                    comparisonRow("Full RMS", BBFormat.dbNumber(before.rmsDBFS), BBFormat.dbNumber(after.rmsDBFS), tint: studio.selectedPresetAccent)
-                    comparisonRow("Sample peak", BBFormat.dbNumber(before.peakDBFS), BBFormat.dbNumber(after.peakDBFS), tint: BBColor.cyan)
-                    comparisonRow("True peak est.", BBFormat.dbNumber(before.truePeakEstimateDBFS), BBFormat.dbNumber(after.truePeakEstimateDBFS), tint: BBColor.green)
-                    comparisonRow("Crest factor", BBFormat.dbNumber(before.crestFactorDB), BBFormat.dbNumber(after.crestFactorDB), tint: BBColor.amber)
-                    comparisonRow("THD est.", BBFormat.percent(before.thdEstimatePercent, digits: 1), BBFormat.percent(after.thdEstimatePercent, digits: 1), tint: BBColor.pink, last: true)
+                    comparisonRow("低频段 RMS", BBFormat.dbNumber(before.lowBandEnergyDBFS), BBFormat.dbNumber(after.lowBandEnergyDBFS), tint: BBColor.orange)
+                    comparisonRow("全频段 RMS", BBFormat.dbNumber(before.rmsDBFS), BBFormat.dbNumber(after.rmsDBFS), tint: studio.selectedPresetAccent)
+                    comparisonRow("采样峰值", BBFormat.dbNumber(before.peakDBFS), BBFormat.dbNumber(after.peakDBFS), tint: BBColor.cyan)
+                    comparisonRow("真峰值估算", BBFormat.dbNumber(before.truePeakEstimateDBFS), BBFormat.dbNumber(after.truePeakEstimateDBFS), tint: BBColor.green)
+                    comparisonRow("波峰因数", BBFormat.dbNumber(before.crestFactorDB), BBFormat.dbNumber(after.crestFactorDB), tint: BBColor.amber)
+                    comparisonRow("THD 估算", BBFormat.percent(before.thdEstimatePercent, digits: 1), BBFormat.percent(after.thdEstimatePercent, digits: 1), tint: BBColor.pink, last: true)
                 }
-                NoticeBanner(text: "“Original” is measured over the whole input file; “Processed” is measured on the 24 s preview excerpt through the active chain. They are different excerpts, so use the direction, not decimal precision, for comparison. A finished export re-analyses its own file when imported again.", icon: "info.circle", tint: BBColor.textSecondary)
+                NoticeBanner(text: "“原声”按整个输入文件测量；“处理后”按当前处理链渲染的 24 秒预览片段测量。两者片段不同，因此对比时请关注变化方向，而非小数精度。导出完成后的文件再次导入时，会重新分析其自身数据。", icon: "info.circle", tint: BBColor.textSecondary)
             } else {
-                Text("The comparison appears after a track is loaded and the preview chain has finished rendering.")
+                Text("载入音频并完成预览链渲染后，这里会显示对比结果。")
                     .font(.bbBody(12))
                     .foregroundStyle(BBColor.textSecondary)
                     .lineSpacing(2.5)
@@ -814,9 +814,9 @@ private struct AnalysisAdvancedPanel: View {
 
     private var comparisonHeader: some View {
         HStack {
-            Text("METRIC").frame(maxWidth: .infinity, alignment: .leading)
-            Text("ORIG").frame(width: 60, alignment: .trailing)
-            Text("PROC").frame(width: 60, alignment: .trailing)
+            Text("指标").frame(maxWidth: .infinity, alignment: .leading)
+            Text("原声").frame(width: 60, alignment: .trailing)
+            Text("处理后").frame(width: 60, alignment: .trailing)
         }
         .font(.bbCaption(8.5))
         .tracking(1.0)

@@ -54,7 +54,7 @@ final class PlayerController: NSObject, ObservableObject {
         originalFile = try AVAudioFile(forReading: originalURL)
         processedFile = try AVAudioFile(forReading: processedURL)
         guard let originalFile, let processedFile else {
-            throw AudioIOError.readerUnavailable("Preview files could not be opened")
+            throw AudioIOError.readerUnavailable("无法打开预览文件")
         }
         let format = originalFile.processingFormat
         sampleRate = format.sampleRate
@@ -82,7 +82,7 @@ final class PlayerController: NSObject, ObservableObject {
         do {
             try engine.start()
         } catch {
-            throw AudioIOError.readerUnavailable("Audio engine failed to start: \(error.localizedDescription)")
+            throw AudioIOError.readerUnavailable("音频引擎启动失败：\(error.localizedDescription)")
         }
         isReady = true
         activePlayer = nil
@@ -110,7 +110,7 @@ final class PlayerController: NSObject, ObservableObject {
             try session.setCategory(.playback, mode: .default, options: [.allowAirPlay, .allowBluetoothA2DP])
             try session.setActive(true)
         } catch {
-            errorMessage = "Audio session: \(error.localizedDescription)"
+            errorMessage = "音频会话设置失败：\(error.localizedDescription)"
         }
     }
 
@@ -130,7 +130,7 @@ final class PlayerController: NSObject, ObservableObject {
             do {
                 try engine.start()
             } catch {
-                errorMessage = "Playback failed: \(error.localizedDescription)"
+                errorMessage = "播放失败：\(error.localizedDescription)"
                 return
             }
         }

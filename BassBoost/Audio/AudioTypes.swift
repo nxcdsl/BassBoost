@@ -18,7 +18,7 @@ struct AudioTrack: Identifiable, Equatable {
     }
 
     var detailLine: String {
-        "\(formatLabel) · \(BBFormat.time(duration)) · \(Int(sampleRate)) Hz · \(channelCount == 1 ? "Mono" : "\(channelCount) ch") · \(BBFormat.bytes(fileSize))"
+        "\(formatLabel) · \(BBFormat.time(duration)) · \(Int(sampleRate)) Hz · \(channelCount == 1 ? "单声道" : "\(channelCount) 声道") · \(BBFormat.bytes(fileSize))"
     }
 }
 
@@ -37,9 +37,9 @@ enum ExportFormat: String, CaseIterable, Identifiable, Codable {
     }
     var subtitle: String {
         switch self {
-        case .m4a: return "AAC · best compatibility"
-        case .wav: return "24-bit PCM · lossless"
-        case .flac: return "24-bit · lossless compressed"
+        case .m4a: return "AAC · 兼容性最佳"
+        case .wav: return "24-bit PCM · 无损"
+        case .flac: return "24-bit · 无损压缩"
         }
     }
     var fileExtension: String { rawValue }
@@ -65,21 +65,21 @@ enum AudioIOError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .unsupportedFormat(let ext):
-            return "Unsupported audio format: .\(ext)"
+            return "不支持的音频格式：.\(ext)"
         case .readerUnavailable(let message):
-            return "Could not read audio: \(message)"
+            return "无法读取音频：\(message)"
         case .emptyFile:
-            return "The audio file contains no frames."
+            return "该音频文件不包含任何音频帧。"
         case .osStatus(let stage, let status):
-            return "\(stage) failed (OSStatus \(status))."
+            return "\(stage) 失败（OSStatus \(status)）。"
         case .oggOpenFailed(let code):
-            return "Could not open OGG Vorbis stream (code \(code))."
+            return "无法打开 OGG Vorbis 音频流（代码 \(code)）。"
         case .oggDecodeFailed(let code):
-            return "OGG Vorbis decode error (code \(code))."
+            return "OGG Vorbis 解码错误（代码 \(code)）。"
         case .cancelled:
-            return "Processing was cancelled."
+            return "处理已取消。"
         case .exportFailed(let message):
-            return "Export failed: \(message)"
+            return "导出失败：\(message)"
         }
     }
 }

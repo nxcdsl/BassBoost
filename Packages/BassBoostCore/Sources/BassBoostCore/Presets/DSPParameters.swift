@@ -12,36 +12,36 @@ public enum WaveformMode: String, Codable, CaseIterable, Identifiable, Sendable 
 
     public var title: String {
         switch self {
-        case .pure: return "Pure Sine Path"
-        case .softSaturation: return "Soft Saturation"
-        case .waveshaping: return "Asymmetric Waveshaper"
-        case .harmonicExcitation: return "Harmonic Excitation"
-        case .controlledClipping: return "Controlled Clipping"
+        case .pure: return "纯正弦通路"
+        case .softSaturation: return "软饱和"
+        case .waveshaping: return "非对称波形整形"
+        case .harmonicExcitation: return "谐波激励"
+        case .controlledClipping: return "受控削波"
         }
     }
 
     public var shortTitle: String {
         switch self {
-        case .pure: return "Pure"
-        case .softSaturation: return "Saturate"
-        case .waveshaping: return "Shape"
-        case .harmonicExcitation: return "Harmonics"
-        case .controlledClipping: return "Clip"
+        case .pure: return "纯正弦"
+        case .softSaturation: return "饱和"
+        case .waveshaping: return "整形"
+        case .harmonicExcitation: return "谐波"
+        case .controlledClipping: return "削波"
         }
     }
 
     public var detail: String {
         switch self {
         case .pure:
-            return "No nonlinear stage. The low band keeps its original waveform."
+            return "不经过非线性阶段，低频段保持原始波形。"
         case .softSaturation:
-            return "Normalised tanh curve. Rounds peaks and raises low-band RMS while generating odd harmonics."
+            return "归一化 tanh 曲线。圆滑峰值并提升低频段 RMS，同时产生奇次谐波。"
         case .waveshaping:
-            return "Asymmetric tanh + squared-term curve. Adds both even and odd harmonics and a DC blocker removes offset."
+            return "非对称 tanh + 平方项曲线。同时增加偶次与奇次谐波，并由隔直器去除直流偏移。"
         case .harmonicExcitation:
-            return "Bypasses waveshaping and synthesises 2nd/3rd harmonics from the low band with DC removal."
+            return "绕过波形整形，直接从低频段合成 2 次/3 次谐波并去除直流。"
         case .controlledClipping:
-            return "Bounded hard-clip transfer curve with adjustable drive and dry/wet mix."
+            return "有界硬削波传递曲线，支持可调驱动与干/湿混合。"
         }
     }
 }

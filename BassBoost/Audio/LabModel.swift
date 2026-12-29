@@ -15,7 +15,7 @@ struct LabReportRecord: Codable {
     }
 
     let reportVersion: Int = 1
-    let appVersion: String = "1.0.0"
+    let appVersion: String = "1.1.0"
     let id: UUID
     let createdAt: Date
     let presetID: String
@@ -44,7 +44,7 @@ struct LabReportRecord: Codable {
 
     var csv: String {
         var rows: [String] = []
-        rows.append("Bass Boost Excursion Lab Report")
+        rows.append("Bass Boost 振膜实验室报告")
         rows.append("created_at,\(ISO8601DateFormatter().string(from: createdAt))")
         rows.append("preset,\(presetName)")
         rows.append("requested_frequency_hz,\(String(format: "%.2f", request.frequencyHz))")
@@ -207,7 +207,7 @@ final class ExcursionLabModel: ObservableObject {
             )
             startTimer()
         } catch {
-            errorMessage = "Test-signal playback failed: \(error.localizedDescription)"
+            errorMessage = "测试信号播放失败：\(error.localizedDescription)"
         }
     }
 
@@ -297,7 +297,7 @@ final class ExcursionLabModel: ObservableObject {
             savedReportURL = jsonURL
             savedCSVURL = csvURL
         } catch {
-            errorMessage = "Could not save lab result: \(error.localizedDescription)"
+            errorMessage = "无法保存实验结果：\(error.localizedDescription)"
         }
     }
 

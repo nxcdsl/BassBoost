@@ -66,7 +66,7 @@ struct RootView: View {
             case .success(let urls):
                 studio.handleBatchURLs(urls)
             case .failure(let error):
-                studio.alertMessage = "Could not open the file picker: \(error.localizedDescription)"
+                studio.alertMessage = "无法打开文件选择器：\(error.localizedDescription)"
             }
         }
         .alert(
@@ -76,7 +76,7 @@ struct RootView: View {
                 set: { if !$0 { studio.alertMessage = nil } }
             )
         ) {
-            Button("OK", role: .cancel) { studio.alertMessage = nil }
+            Button("好", role: .cancel) { studio.alertMessage = nil }
         } message: {
             Text(studio.alertMessage ?? "")
         }
@@ -87,7 +87,7 @@ struct RootView: View {
         case .success(let urls):
             studio.handleImportedURLs(urls)
         case .failure(let error):
-            studio.alertMessage = "Could not open the file picker: \(error.localizedDescription)"
+            studio.alertMessage = "无法打开文件选择器：\(error.localizedDescription)"
         }
     }
 

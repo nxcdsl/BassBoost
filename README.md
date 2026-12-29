@@ -1,5 +1,7 @@
 # Bass Boost — Maximum Visual Excursion Edition
 
+> **v1.1.0 中文化版**：界面、预设名称与说明、错误提示、导出/批量流程文案已改为简体中文（`CFBundleDevelopmentRegion=zh-Hans`），DSP 参数、预设 ID 与音频行为保持不变。
+
 一款面向 iOS 的离线音频 DSP 工具：以 **45 Hz** 为默认研究中心，通过可调参数均衡、低频波形处理、谐波激励与分级动态处理，在目标音箱允许的工作范围内增强可观察的低音振膜运动效果。
 
 > 目标设备参考：**小米音响 Pro / Xiaomi Sound Party（50W 版本）**。二者在本项目中指同一款设备。45 Hz 来自开发者的主观听感观察，不是实测硬件参数。本项目不是“最大响度”工具，也不会绕过扬声器保护 DSP。
@@ -15,22 +17,24 @@
 | 预设 | 7 个独立 DSP 参数预设，45 Hz 为中心 |
 | Excursion Lab | 短时、限幅测试信号 + 5 种处理方案对比 + 保存 JSON/CSV |
 | 批处理 | 批量导入、顺序处理、逐文件进度、取消、结果分享 |
+| 界面语言 | 简体中文（v1.1.0 起）；保留 DSP、EQ、RMS、THD、dBFS 等专业术语缩写 |
+| 版本 | App 1.1.0（build 2） |
 | 签名 | 仓库不含 Apple 签名证书；默认产出**未签名 IPA**，配置 Secrets 后自动签名（见下） |
 
 ## 核心功能
 
-- **首页 Studio**：当前文件、真实平均/实时频谱、45 Hz 中心旋钮、处理强度旋钮、当前预设、A/B 原声/处理后切换、导出入口。
-- **Advanced DSP**：EQ（HPF / Low Shelf / Primary Bell / Secondary Bell / LR4 分频）、5 种低频波形处理、谐波激励、全频段与低频频段压缩、瞬态处理、Soft Clipper、不可关闭的 4× 过采样真峰值限制器，以及输入分析与前后对比。
-- **Excursion Lab**：生成 25–120 Hz、≤ 8 s、≤ −6 dBFS、带 30 ms 淡入淡出的测试信号；对比 Dry / EQ Focus / Harmonic Focus / Dynamics Focus / Full Chain；显示真实数据的频谱、RMS、Peak、Crest、THD、谐波分布与相对驱动量；保存 JSON + CSV 报告。
-- **Preset Manager**：7 个预设的完整参数展开与加载。
-- **Batch Processing**：多文件队列、统一预设/格式、顺序离线渲染、进度/取消/结果分享。
+- **工作台（首页）**：当前文件、真实平均/实时频谱、45 Hz 中心旋钮、处理强度旋钮、当前预设、A/B 原声/处理后切换、导出入口。
+- **高级 DSP**：EQ（HPF / Low Shelf / Primary Bell / Secondary Bell / LR4 分频）、5 种低频波形处理、谐波激励、全频段与低频频段压缩、瞬态处理、Soft Clipper、不可关闭的 4× 过采样真峰值限制器，以及输入分析与前后对比。
+- **振膜实验室**：生成 25–120 Hz、≤ 8 s、≤ −6 dBFS、带 30 ms 淡入淡出的测试信号；对比 Dry / EQ Focus / Harmonic Focus / Dynamics Focus / Full Chain；显示真实数据的频谱、RMS、Peak、Crest、THD、谐波分布与相对驱动量；保存 JSON + CSV 报告。
+- **预设管理**：7 个预设的完整参数展开与加载。
+- **批量处理**：多文件队列、统一预设/格式、顺序离线渲染、进度/取消/结果分享。
 
 所有可视化均来自真实音频处理结果，不使用随机频谱动画。
 
 ## 安全与测量边界
 
 - 没有麦克风、激光或振动传感器数据时，应用**不会**把数字振幅显示为“真实振膜位移”。
-- Excursion Lab 只显示 **Relative Drive Level**（相对干声低频 RMS 的百分比）与 **Estimated Low Frequency Energy**（20–150 Hz 数字 RMS）；**Measured Excursion** 固定显示 *Not measured*，数据模型中为未来外部测量设备预留了 `measuredExcursionMM` / `measurementSource` 字段。
+- Excursion Lab 只显示 **Relative Drive Level**（相对干声低频 RMS 的百分比）与 **Estimated Low Frequency Energy**（20–150 Hz 数字 RMS）；**Measured Excursion / 实测振膜位移** 固定显示 *未测量*，数据模型中为未来外部测量设备预留了 `measuredExcursionMM` / `measurementSource` 字段。
 - 测试信号被硬限制为 **≤ 8 s**、**≤ −6 dBFS**，并带 30 ms 淡入淡出；对比模式最长 6 s。
 - True Peak Limiter 永远启用，ceiling 被限制在 −12…−0.1 dBFS；默认预设 ceiling 约 −1.0…−1.3 dBFS，保留硬件安全余量。
 - 数字波形指标（RMS / Peak / Crest / THD）不等同于扬声器机械响应或真实冲程。
