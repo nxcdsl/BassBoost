@@ -59,7 +59,7 @@ struct PresetManagerView: View {
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)
                 .fixedSize(horizontal: false, vertical: true)
-            NoticeBanner(text: "是否在你的设备上实测过？可在工作台或高级 DSP 中调整主 Bell 的中心频率。所有预设均不声称经过实测的冲程增益。", icon: "ruler", tint: BBColor.amber)
+            NoticeBanner(text: "是否在你的设备上实测过？可在工作台或高级 DSP 中调整主钟形滤波器（Bell）的中心频率。所有预设均不声称经过实测的冲程增益。", icon: "ruler", tint: BBColor.amber)
         }
         .glassCard(padding: 15)
     }
@@ -100,7 +100,7 @@ struct PresetManagerView: View {
             }
 
             HStack(spacing: 6) {
-                StatusBadge(text: String(format: "Bell %.1f Hz", p.bellFrequency), color: BBColor.orange)
+                StatusBadge(text: String(format: "钟形 %.1f Hz", p.bellFrequency), color: BBColor.orange)
                 StatusBadge(text: p.waveformMode.shortTitle, color: BBColor.cyan)
                 StatusBadge(text: "上限 \(BBFormat.dbNumber(p.limiter.ceilingDB)) dB", color: BBColor.green)
             }
@@ -118,8 +118,8 @@ struct PresetManagerView: View {
                     InfoRow(label: "输入 / 输出增益", value: "\(BBFormat.dbNumber(p.inputGainDB)) / \(BBFormat.dbNumber(p.outputGainDB)) dB")
                     InfoRow(label: "高通滤波", value: p.highPassEnabled ? String(format: "%.1f Hz · Q %.2f · 24 dB/oct", p.highPassFrequency, p.highPassQ) : "关闭")
                     InfoRow(label: "低架滤波", value: p.lowShelfEnabled ? String(format: "%.1f Hz · %@ dB · 斜率 %.2f", p.lowShelfFrequency, BBFormat.dbNumber(p.lowShelfGainDB), p.lowShelfSlope) : "关闭")
-                    InfoRow(label: "主 Bell", value: String(format: "%.1f Hz · %@ dB · Q %.2f", p.bellFrequency, BBFormat.dbNumber(p.bellGainDB), p.bellQ))
-                    InfoRow(label: "次 Bell", value: p.bell2Enabled ? String(format: "%.0f Hz · %@ dB · Q %.2f", p.bell2Frequency, BBFormat.dbNumber(p.bell2GainDB), p.bell2Q) : "关闭")
+                    InfoRow(label: "主钟形滤波", value: String(format: "%.1f Hz · %@ dB · Q %.2f", p.bellFrequency, BBFormat.dbNumber(p.bellGainDB), p.bellQ))
+                    InfoRow(label: "次钟形滤波", value: p.bell2Enabled ? String(format: "%.0f Hz · %@ dB · Q %.2f", p.bell2Frequency, BBFormat.dbNumber(p.bell2GainDB), p.bell2Q) : "关闭")
                     InfoRow(label: "LR4 分频", value: String(format: "%.0f Hz", p.lowCrossoverFrequency))
                     InfoRow(label: "波形处理", value: "\(p.waveformMode.title) · 驱动 \(String(format: "%.2f", p.waveformDrive)) · 混合 \(BBFormat.percent(p.waveformMix * 100))")
                     InfoRow(label: "谐波", value: String(format: "H2 %.2f · H3 %.2f · 混合 %.0f%%", p.harmonic2Amount, p.harmonic3Amount, p.harmonicMix * 100))

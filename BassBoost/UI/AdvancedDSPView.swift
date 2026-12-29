@@ -83,7 +83,7 @@ struct AdvancedDSPView: View {
         let stages: [(String, String)] = [
             ("HPF", p.highPassEnabled ? String(format: "%.0f Hz", p.highPassFrequency) : "关"),
             ("低架", p.lowShelfEnabled ? String(format: "%.0f Hz %@", p.lowShelfFrequency, BBFormat.dbNumber(p.lowShelfGainDB)) : "关"),
-            ("贝尔", p.bellEnabled ? String(format: "%.0f Hz %@", p.bellFrequency, BBFormat.dbNumber(p.bellGainDB)) : "关"),
+            ("钟形", p.bellEnabled ? String(format: "%.0f Hz %@", p.bellFrequency, BBFormat.dbNumber(p.bellGainDB)) : "关"),
             ("LR4", String(format: "%.0f Hz", p.lowCrossoverFrequency)),
             ("波形", p.waveformMode.shortTitle),
             ("谐波", String(format: "%.0f%%", max(p.harmonic2Amount, p.harmonic3Amount) * 100)),
@@ -237,9 +237,9 @@ private struct EQAdvancedPanel: View {
                 HStack(spacing: 6) {
                     StatusBadge(text: p.highPassEnabled ? "HPF \(String(format: "%.0f Hz", p.highPassFrequency))" : "HPF 关闭", color: BBColor.cyan)
                     StatusBadge(text: "低架 \(String(format: "%.0f Hz", p.lowShelfFrequency)) \(BBFormat.dbNumber(p.lowShelfGainDB))", color: BBColor.electric)
-                    StatusBadge(text: "Bell \(String(format: "%.1f Hz", p.bellFrequency)) \(BBFormat.dbNumber(p.bellGainDB))", color: BBColor.orange)
+                    StatusBadge(text: "钟形 \(String(format: "%.1f Hz", p.bellFrequency)) \(BBFormat.dbNumber(p.bellGainDB))", color: BBColor.orange)
                 }
-                NoticeBanner(text: "橙色标记表示主 Bell 的中心频率。默认中心为 45 Hz；收窄 Q 可集中作用于该频率，放宽 Q 则会让能量分布到 30–80 Hz。曲线由实际双二阶滤波器系数计算得出。")
+                NoticeBanner(text: "橙色标记表示主钟形滤波器（Bell）的中心频率。默认中心为 45 Hz；收窄 Q 可集中作用于该频率，放宽 Q 则会让能量分布到 30–80 Hz。曲线由实际双二阶滤波器系数计算得出。")
             }
 
             VStack(alignment: .leading, spacing: 11) {
@@ -255,7 +255,7 @@ private struct EQAdvancedPanel: View {
                 Divider().background(BBColor.stroke)
                 StageToggle(
                     title: "低架滤波器",
-                    subtitle: "在转折频率以下提供宽频提升；斜率决定它向 Bell 滤波器过渡的快慢。",
+                    subtitle: "在转折频率以下提供宽频提升；斜率决定它向钟形滤波器过渡的快慢。",
                     isOn: flag(\.lowShelfEnabled),
                     accent: accent
                 )
@@ -266,9 +266,9 @@ private struct EQAdvancedPanel: View {
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "阶段 3", title: "主 Bell · 45 Hz", trailing: String(format: "带宽 ≈ %.0f Hz", p.bellFrequency / max(p.bellQ, 0.01)))
+                SectionHeader(eyebrow: "阶段 3", title: "主钟形滤波 · 45 Hz", trailing: String(format: "带宽 ≈ %.0f Hz", p.bellFrequency / max(p.bellQ, 0.01)))
                 StageToggle(
-                    title: "主 Bell（Bell 1）",
+                    title: "主钟形滤波器（Bell 1）",
                     subtitle: "主要的频率选择性驱动控制，默认中心频率为 45 Hz。",
                     isOn: flag(\.bellEnabled),
                     accent: accent
@@ -300,9 +300,9 @@ private struct EQAdvancedPanel: View {
             .glassCard(padding: 15)
 
             VStack(alignment: .leading, spacing: 11) {
-                SectionHeader(eyebrow: "阶段 4", title: "次 Bell 与分频", trailing: "立体声联动")
+                SectionHeader(eyebrow: "阶段 4", title: "次钟形滤波与分频", trailing: "立体声联动")
                 StageToggle(
-                    title: "次 Bell（Bell 2）",
+                    title: "次钟形滤波器（Bell 2）",
                     subtitle: "可选的第二频段，用于塑造中低频轮廓或抑制谐振。",
                     isOn: flag(\.bell2Enabled),
                     accent: accent

@@ -39,15 +39,15 @@ struct HomeView: View {
             }
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
-                    Text("BASS")
+                    Text("低音")
                         .font(.bbDisplay(25))
                         .foregroundStyle(BBColor.textPrimary)
-                    Text("BOOST")
+                    Text("增强")
                         .font(.bbDisplay(25))
                         .foregroundStyle(Color.accent(named: studio.selectedPreset.accent))
                 }
                 .tracking(-0.5)
-                Text("最大视觉冲程版")
+                Text("BASS BOOST · 最大视觉冲程版")
                     .font(.bbCaption(8.5))
                     .tracking(1.9)
                     .foregroundStyle(BBColor.textTertiary)
@@ -55,7 +55,7 @@ struct HomeView: View {
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 5) {
                 StatusBadge(text: "45 Hz 聚焦", color: BBColor.orange, icon: "scope")
-                Text("v1.1 · iOS")
+                Text("v1.2 · 简体中文")
                     .font(.bbMono(9, weight: .medium))
                     .foregroundStyle(BBColor.textTertiary)
             }
@@ -202,7 +202,7 @@ struct HomeView: View {
                 .padding(.vertical, 2)
             }
 
-            Text("拖动旋钮或点选频率。中心旋钮用于调整主 Bell 滤波器的中心频率；宽频低架滤波器仍会塑造整个 30–80 Hz 频段。45 Hz 是经验听感参考，并非实测硬件谐振点。")
+            Text("拖动旋钮或点选频率。中心旋钮用于调整主钟形滤波器（Bell）的中心频率；宽频低架滤波器仍会塑造整个 30–80 Hz 频段。45 Hz 是经验听感参考，并非实测硬件谐振点。")
                 .font(.bbBody(11.5))
                 .foregroundStyle(BBColor.textSecondary)
                 .lineSpacing(2.5)

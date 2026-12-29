@@ -118,7 +118,7 @@ enum AudioFormatSupport {
         let ext = url.pathExtension.lowercased()
         switch ext {
         case "m4a", "m4b": return "M4A"
-        case "mp4": return "MP4 Audio"
+        case "mp4": return "MP4 音频"
         case "aac": return "AAC"
         case "mp3": return "MP3"
         case "wav", "wave": return "WAV"

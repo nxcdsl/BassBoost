@@ -1,10 +1,10 @@
 # Bass Boost — Test Report
 
-**Edition:** Maximum Visual Excursion Edition · v1.1.0（简体中文界面）  
+**Edition:** Maximum Visual Excursion Edition · v1.2.0（简体中文界面，应用显示名称「低音增强」）  
 **Target device reference:** 小米音响 Pro / Xiaomi Sound Party（50 W）, 45 Hz study centre.  
 **Scope:** Offline floating-point DSP verification, audio I/O round trips, long-audio and cancellation behaviour, and numerical stability. All figures below are **digital signal measurements** unless explicitly labelled otherwise.
 
-> **v1.1.0 变更范围：** 本次为界面中文化与本地化配置修订（`BassBoost/UI`、音频层错误文案、`BassBoostCore` 的预设/波形/实验室显示名称，`project.yml` 版本 1.1.0 / build 2 / `zh-Hans`）。DSP 数值算法、参数值、预设 ID、音频 I/O 逻辑与测试断言所依赖的 `formatLabel` / M4A 元数据 comment 未改变；核心测试重新运行结果见下方。
+> **v1.2.0 变更范围：** 在 v1.1.0 中文化基础上，将应用桌面显示名称改为「低音增强」（`CFBundleDisplayName`）、主页品牌标题改为「低音增强 / BASS BOOST · 最大视觉冲程版」、版本标识改为「v1.2 · 简体中文」，并补齐剩余 Bell/品牌等可见英文文案；版本号 1.2.0 / build 3。DSP 数值算法、参数值、预设 ID、音频 I/O 逻辑与测试断言所依赖的 `formatLabel` / M4A 元数据 comment 未改变；核心测试重新运行结果见下方。
 
 > **What these tests do not measure.** No microphone, laser, accelerometer or vibration sensor is part of the automated suite. Therefore this report makes **no claim** about real cone displacement, mechanical stroke, SPL, or how any specific loudspeaker behaves. The 30 Hz / 45 Hz observations that motivated the project are treated as subjective user observations, not measured hardware parameters. `Measured Excursion` stays `Not measured` unless a calibrated external measurement source is supplied.
 

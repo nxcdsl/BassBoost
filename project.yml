@@ -43,8 +43,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bassboost.app
         PRODUCT_NAME: BassBoost
-        MARKETING_VERSION: "1.1.0"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "1.2.0"
+        CURRENT_PROJECT_VERSION: "3"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: BassBoost/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -69,7 +69,7 @@ targets:
     info:
       path: BassBoost/Info.plist
       properties:
-        CFBundleDisplayName: Bass Boost
+        CFBundleDisplayName: 低音增强
         CFBundleName: BassBoost
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"

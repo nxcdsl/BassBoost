@@ -70,7 +70,7 @@ struct RootView: View {
             }
         }
         .alert(
-            "Bass Boost",
+            "低音增强",
             isPresented: Binding(
                 get: { studio.alertMessage != nil },
                 set: { if !$0 { studio.alertMessage = nil } }

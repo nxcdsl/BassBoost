@@ -151,7 +151,7 @@ struct ExportSheet: View {
         let p = studio.parameters
         return VStack(alignment: .leading, spacing: 9) {
             SectionHeader(eyebrow: "渲染链", title: "将应用的处理", trailing: "FLOAT32 DSP")
-            InfoRow(label: "EQ", value: String(format: "HPF %.0f · 低架 %.0f Hz %@ dB · Bell %.1f Hz %@ dB Q %.2f", p.highPassEnabled ? p.highPassFrequency : 0, p.lowShelfFrequency, BBFormat.dbNumber(p.lowShelfGainDB), p.bellFrequency, BBFormat.dbNumber(p.bellGainDB), p.bellQ))
+            InfoRow(label: "EQ", value: String(format: "HPF %.0f · 低架 %.0f Hz %@ dB · 钟形 %.1f Hz %@ dB Q %.2f", p.highPassEnabled ? p.highPassFrequency : 0, p.lowShelfFrequency, BBFormat.dbNumber(p.lowShelfGainDB), p.bellFrequency, BBFormat.dbNumber(p.bellGainDB), p.bellQ))
             InfoRow(label: "低频段波形", value: "\(p.waveformMode.title) · 驱动 \(String(format: "%.2f", p.waveformDrive)) · 混合 \(BBFormat.percent(p.waveformMix * 100))")
             InfoRow(label: "谐波", value: String(format: "H2 %.2f · H3 %.2f · 混合 %.0f%%", p.harmonic2Amount, p.harmonic3Amount, p.harmonicMix * 100))
             InfoRow(label: "动态处理", value: String(format: "全频段 %.1f:1 · 低频段 %@ · 瞬态 %+.2f", p.compressor.ratio, p.multibandEnabled ? "开" : "关", p.transientAmount))
