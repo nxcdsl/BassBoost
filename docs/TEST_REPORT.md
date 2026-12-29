@@ -142,3 +142,18 @@ CI executes the same commands on every push to `main` (`.github/workflows/ci.yml
 | iOS 模拟器 XCTest | 构建与测试任务在 CI 中继续独立执行；签名/归档成功不代表模拟器 XCTest 已全部通过，仍不声称其通过 |
 
 对应 Release: https://github.com/nxcdsl/BassBoost/releases/tag/v1.1.0
+
+---
+
+## 8. v1.2.0 中文界面核验记录
+
+| 项目 | 结果 |
+|---|---|
+| 变更 | 桌面显示名称改为「低音增强」；主页标题「低音增强 / BASS BOOST · 最大视觉冲程版」；版本标识「v1.2 · 简体中文」；补齐 Bell → 钟形滤波等剩余英文 |
+| 版本 | `1.2.0 (3)`，`CFBundleDevelopmentRegion=zh-Hans` |
+| Swift 语法检查 | 全部 Swift 源文件通过 `swiftc -frontend -parse` |
+| GitHub Actions `iOS Release`（run 52453654847） | **成功**：Xcode 16.4，arm64，`BassBoost-unsigned.ipa` 7,864,884 字节，SHA-256 `7ec7e0a42a11abd11d4da27ffbeea5013d8fc70a32acbafb6123c8e74213d3ce` |
+| IPA 核验 | `Info.plist`: `CFBundleDisplayName=低音增强`、`CFBundleDevelopmentRegion=zh-Hans`、`CFBundleShortVersionString=1.2.0`、`CFBundleVersion=3`；二进制包含「低音」「增强」「BASS BOOST · 最大视觉冲程版」「v1.2 · 简体中文」「钟形滤波」「振膜实验室」「预设管理」「工作台」，且不再包含 `Load a track to begin` / `PRESET MANAGER` / `EXCURSION LAB` 等旧英文界面字符串 |
+| 签名状态 | unsigned；安装前需自签，若已安装旧英文版建议先卸载再安装 |
+
+对应 Release: https://github.com/nxcdsl/BassBoost/releases/tag/v1.2.0
