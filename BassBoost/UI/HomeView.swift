@@ -75,7 +75,7 @@ struct HomeView: View {
                     title: "载入音频开始使用",
                     message: "M4A · MP3 · WAV · FLAC · AAC · AIFF · OGG\n导入你的音乐，或先用内置的 45 Hz 参考节奏体验。",
                     actionTitle: "导入音频",
-                    action: { studio.showFileImporter = true }
+                    action: { studio.presentImporter(forBatch: false) }
                 )
                 Button {
                     studio.loadBundledDemo()
@@ -123,7 +123,7 @@ struct HomeView: View {
                 }
                 Spacer(minLength: 0)
                 MiniActionButton(title: "替换", icon: "folder", tint: BBColor.electric) {
-                    studio.showFileImporter = true
+                    studio.presentImporter(forBatch: false)
                 }
             }
 

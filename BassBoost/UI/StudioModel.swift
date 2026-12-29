@@ -58,7 +58,6 @@ final class StudioModel: ObservableObject {
 
     @Published var selectedTab: AppTab = .home
     @Published var currentTrack: AudioTrack?
-    @Published var showFileImporter = false
     @Published var showExportSheet = false
     @Published var alertMessage: String?
 
@@ -129,7 +128,6 @@ final class StudioModel: ObservableObject {
     private var batchTask: Task<Void, Never>?
     private var batchFlag: CancellationFlag?
     private var batchGeneration = 0
-    @Published var showBatchImporter = false
 
     // MARK: - Init
 
@@ -211,20 +209,60 @@ final class StudioModel: ObservableObject {
 
     // MARK: - Importing
 
-    func handleImportedURLs(_ urls: [URL]) {
-        guard !urls.isEmpty else { return }
+    /// Files handed to us by another app — "共享 → 低音增强" in Files, or the document
+    /// types declared in Info.plist. Without this the app launches and silently ignores
+    /// the file, which looks exactly like a failed import.
+    func handleOpenURLFromAnotherApp(_ url: URL) {
+        guard url.isFileURL else { return }
         Task { @MainActor in
             do {
-                var imported: [AudioTrack] = []
-                for url in urls {
-                    imported.append(try copyIntoImports(url))
-                }
-                if let first = imported.first {
-                    addToBatchIfNeeded(imported.dropFirst())
-                    openTrack(first)
-                }
+                let track = try await Self.stageImportedFileInBackground(url)
+                selectedTab = .home
+                openTrack(track)
             } catch {
-                alertMessage = "导入失败：\(error.localizedDescription)"
+                alertMessage = "无法打开该文件：\(error.localizedDescription)"
+            }
+        }
+    }
+
+    /// Opens the system document picker. `forBatch == false` loads the first picked
+    /// file as the working track (and queues the rest); `true` appends everything to
+    /// the batch queue.
+    func presentImporter(forBatch: Bool) {
+        FileImportCoordinator.shared.present(allowsMultipleSelection: true) { [weak self] urls in
+            guard let self else { return }
+            Task { @MainActor in
+                if forBatch {
+                    self.handleBatchURLs(urls)
+                } else {
+                    self.handleImportedURLs(urls)
+                }
+            }
+        }
+    }
+
+    func handleImportedURLs(_ urls: [URL]) {
+        guard !urls.isEmpty else {
+            alertMessage = "没有拿到任何音频文件。请再选一次；如果依然没有反应，先把文件拷贝到「我的 iPhone → 低音增强」再导入。"
+            return
+        }
+        Task { @MainActor in
+            var imported: [AudioTrack] = []
+            var failures: [String] = []
+            for url in urls {
+                do {
+                    imported.append(try await Self.stageImportedFileInBackground(url))
+                } catch {
+                    failures.append("\(url.lastPathComponent)：\(error.localizedDescription)")
+                }
+            }
+            if let first = imported.first {
+                addToBatchIfNeeded(imported.dropFirst())
+                openTrack(first)
+            }
+            if !failures.isEmpty {
+                let header = failures.count == urls.count ? "导入失败" : "有文件未能导入"
+                alertMessage = "\(header)：\n" + failures.joined(separator: "\n")
             }
         }
     }
@@ -236,7 +274,13 @@ final class StudioModel: ObservableObject {
         }
         Task { @MainActor in
             do {
-                let track = try copyIntoImports(url, preferredName: "Bass Boost — 45 Hz 参考音频.wav")
+                let track = try await Task.detached(priority: .userInitiated) {
+                    try StudioModel.stageImportedFile(
+                        at: url,
+                        preferredName: "Bass Boost — 45 Hz 参考音频.wav",
+                        coordinated: false
+                    )
+                }.value
                 openTrack(track)
             } catch {
                 alertMessage = "无法加载参考音频：\(error.localizedDescription)"
@@ -244,21 +288,55 @@ final class StudioModel: ObservableObject {
         }
     }
 
-    private func copyIntoImports(_ source: URL, preferredName: String? = nil) throws -> AudioTrack {
+    private nonisolated static func stageImportedFileInBackground(_ url: URL) async throws -> AudioTrack {
+        try await Task.detached(priority: .userInitiated) {
+            try StudioModel.stageImportedFile(at: url)
+        }.value
+    }
+
+    /// Copies one picked file into `Documents/BassBoost Imports` and returns its track.
+    /// `nonisolated` so it can run off the main thread: a 100 MB FLAC copied on the main
+    /// actor freezes the UI for the whole transfer.
+    nonisolated static func stageImportedFile(
+        at source: URL,
+        preferredName: String? = nil,
+        coordinated: Bool = true
+    ) throws -> AudioTrack {
         AppDirectories.ensure(AppDirectories.imports)
-        let scoped = source.startAccessingSecurityScopedResource()
-        defer { if scoped { source.stopAccessingSecurityScopedResource() } }
         let originalName = preferredName ?? source.lastPathComponent
         let safeStem = OfflineAudioService.sanitizedFileStem((originalName as NSString).deletingPathExtension)
         let ext = source.pathExtension.isEmpty ? "audio" : source.pathExtension.lowercased()
         let destinationName = "\(safeStem)_\(UUID().uuidString.prefix(6)).\(ext)"
         let destination = AppDirectories.imports.appendingPathComponent(destinationName)
         try? FileManager.default.removeItem(at: destination)
+
+        // A picker copy inside our own Documents/Inbox needs no permission, but an
+        // open-in-place URL does — and the scope has to stay held on the copying thread
+        // for the whole transfer, which is why this work happens synchronously here.
+        let scoped = source.startAccessingSecurityScopedResource()
+        defer { if scoped { source.stopAccessingSecurityScopedResource() } }
+        defer { discardPickerCopy(at: source) }
+
         do {
-            try FileManager.default.copyItem(at: source, to: destination)
-        } catch {
-            throw AudioIOError.readerUnavailable("无法将文件复制到应用内：\(error.localizedDescription)")
+            if coordinated {
+                try copyCoordinated(from: source, to: destination)
+            } else {
+                try FileManager.default.copyItem(at: source, to: destination)
+            }
+        } catch let copyFailure {
+            // Some File Providers refuse `copyItem` even inside a coordination block;
+            // reading the bytes ourselves is the last resort.
+            do {
+                let data = try Data(contentsOf: source, options: .mappedIfSafe)
+                guard !data.isEmpty else { throw AudioIOError.emptyFile }
+                try data.write(to: destination, options: .atomic)
+            } catch let readFailure {
+                throw AudioIOError.readerUnavailable(
+                    "无法把文件复制进应用（\(copyFailure.localizedDescription)）；直接读取也失败（\(readFailure.localizedDescription)）"
+                )
+            }
         }
+
         do {
             var track = try AudioDecoder.inspect(url: destination)
             // Keep a human-friendly display name, independent of the unique suffix.
@@ -268,6 +346,38 @@ final class StudioModel: ObservableObject {
             try? FileManager.default.removeItem(at: destination)
             throw error
         }
+    }
+
+    /// `copy(reading:)` makes the system wait for an iCloud / File Provider item to be
+    /// downloaded before handing us the bytes.
+    private nonisolated static func copyCoordinated(from source: URL, to destination: URL) throws {
+        let coordinator = NSFileCoordinator(filePresenter: nil)
+        var coordinationError: NSError?
+        var copyError: Error?
+        coordinator.coordinate(readingItemAt: source, options: [], error: &coordinationError) { readableURL in
+            do {
+                try FileManager.default.copyItem(at: readableURL, to: destination)
+            } catch {
+                copyError = error
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        if let copyError { throw copyError }
+        guard FileManager.default.fileExists(atPath: destination.path) else {
+            throw AudioIOError.readerUnavailable("文件没有写入应用目录。")
+        }
+    }
+
+    /// Removes the temporary copy `asCopy: true` leaves in our Inbox (or tmp) so repeated
+    /// imports do not silently double disk usage. Never touches a user document.
+    private nonisolated static func discardPickerCopy(at url: URL) {
+        let path = url.standardizedFileURL.path
+        let inbox = AppDirectories.documents
+            .appendingPathComponent("Inbox", isDirectory: true)
+            .standardizedFileURL.path
+        let temporary = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true).standardizedFileURL.path
+        guard path.hasPrefix(inbox + "/") || path.hasPrefix(temporary) else { return }
+        try? FileManager.default.removeItem(at: url)
     }
 
     func openTrack(_ track: AudioTrack) {
@@ -505,17 +615,24 @@ final class StudioModel: ObservableObject {
     // MARK: - Batch processing
 
     func handleBatchURLs(_ urls: [URL]) {
-        guard !urls.isEmpty else { return }
+        guard !urls.isEmpty else {
+            alertMessage = "没有拿到任何音频文件。请再选一次；如果依然没有反应，先把文件拷贝到「我的 iPhone → 低音增强」再导入。"
+            return
+        }
         Task { @MainActor in
-            do {
-                for url in urls {
-                    let track = try copyIntoImports(url)
+            var failures: [String] = []
+            for url in urls {
+                do {
+                    let track = try await Self.stageImportedFileInBackground(url)
                     if !batchItems.contains(where: { $0.track.id == track.id }) {
                         batchItems.append(BatchItem(id: UUID(), track: track))
                     }
+                } catch {
+                    failures.append("\(url.lastPathComponent)：\(error.localizedDescription)")
                 }
-            } catch {
-                alertMessage = "批量导入失败：\(error.localizedDescription)"
+            }
+            if !failures.isEmpty {
+                alertMessage = "批量导入未全部完成：\n" + failures.joined(separator: "\n")
             }
         }
     }

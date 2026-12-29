@@ -2,7 +2,7 @@ import Foundation
 import AudioToolbox
 import BassBoostCore
 
-struct AudioTrack: Identifiable, Equatable {
+struct AudioTrack: Identifiable, Equatable, Sendable {
     let id: UUID
     var url: URL
     var name: String
@@ -52,7 +52,7 @@ enum ExportFormat: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-enum AudioIOError: LocalizedError, Equatable {
+enum AudioIOError: LocalizedError, Equatable, Sendable {
     case unsupportedFormat(String)
     case readerUnavailable(String)
     case emptyFile
