@@ -7,8 +7,8 @@
 - **导出 / 预览 / 分析整条管线在最后一块数据上抛错**：`AVAudioFile.read(into:frameCount:)` 在当前 iOS 上读到 EOF 时会抛 `Foundation._GenericObjCError`（错误 0）而不是返回 0 帧。所有整文件循环（导出、分析、预览分析）都在读完最后一块后再读一次来判结束，于是必然命中 —— 表现就是点导出立刻红字「无法读取音频：未能完成操作。（Foundation._GenericObjCError 错误 0。）」，分析也一样失败。
   - 读取器现在按 `length - framePosition` 截断每次请求，绝不越过流尾；`seek` 会重置结束标记。
   - 对长度是估算值的压缩容器（MP3 等），若在 `length` 之前就遇到同类的 EOF 错误且已成功解出过数据，按流结束处理；首块就失败仍正常报错，不会把坏文件当静音。
-- **导出丢失标签**：`AVURLAsset.commonMetadata` / `.metadata` 同步读取在 iOS 16+ 已废弃并返回空，改为 `await asset.load(...)` 异步加载标题/歌手/专辑/封面/注释。
-- 仓库测试里对应失败（`testHighSampleRateWAVRoundTrip`、`testLongAudioChunkedExport…`、`testM4AExport…`、`testPreviewPair…`、`testWAVAndFLACExport…`、元数据断言）正是这条缺陷的暴露，修复后应转绿。
+- **元数据读取改用异步 API**：`AVURLAsset.commonMetadata` / `.metadata` 同步访问器自 iOS 16 起废弃，改为 `await asset.load(...)`。注意：CI（iOS 18 模拟器）里导出文件仍读不到标题/歌手/专辑，这一项尚未修好，属于既有的「标签写入/直通重封装」问题，不影响音频本体。
+- 仓库测试的 `readerUnavailable` 类失败（`testHighSampleRateWAVRoundTrip`、`testLongAudioChunkedExport…`、`testM4AExport…`、`testPreviewPair…`、`testWAVAndFLACExport…`）来自本缺陷，修复后已不再出现；CI 仍红的只剩元数据断言、OGG 夹具阈值（夹具真实峰值 0.0579，断言写了 0.15）与实验室 JSON 省略 nil 键三项，均与本次无关。
 
 # Bass Boost v1.2.1 — 修复真机 / IPA 版本导入音频无反应
 
