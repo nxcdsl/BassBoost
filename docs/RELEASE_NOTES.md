@@ -1,3 +1,28 @@
+# Bass Boost v1.2.2 — 修复导出 / 分析报「无法读取音频（Foundation._GenericObjCError 错误 0）」
+
+本版本修掉一个从第一版就存在的读取缺陷，DSP、预设与界面不变。版本号 `1.2.2 (5)`，主页右上角显示 **「v1.2.2 · 简体中文」**。
+
+## 修复
+
+- **导出 / 预览 / 分析整条管线在最后一块数据上抛错**：`AVAudioFile.read(into:frameCount:)` 在当前 iOS 上读到 EOF 时会抛 `Foundation._GenericObjCError`（错误 0）而不是返回 0 帧。所有整文件循环（导出、分析、预览分析）都在读完最后一块后再读一次来判结束，于是必然命中 —— 表现就是点导出立刻红字「无法读取音频：未能完成操作。（Foundation._GenericObjCError 错误 0。）」，分析也一样失败。
+  - 读取器现在按 `length - framePosition` 截断每次请求，绝不越过流尾；`seek` 会重置结束标记。
+  - 对长度是估算值的压缩容器（MP3 等），若在 `length` 之前就遇到同类的 EOF 错误且已成功解出过数据，按流结束处理；首块就失败仍正常报错，不会把坏文件当静音。
+- **元数据读取改用异步 API**：`AVURLAsset.commonMetadata` / `.metadata` 同步访问器自 iOS 16 起废弃，改为 `await asset.load(...)`。注意：CI（iOS 18 模拟器）里导出文件仍读不到标题/歌手/专辑，这一项尚未修好，属于既有的「标签写入/直通重封装」问题，不影响音频本体。
+- 仓库测试的 `readerUnavailable` 类失败（`testHighSampleRateWAVRoundTrip`、`testLongAudioChunkedExport…`、`testM4AExport…`、`testPreviewPair…`、`testWAVAndFLACExport…`）来自本缺陷，修复后已不再出现；CI 仍红的只剩元数据断言、OGG 夹具阈值（夹具真实峰值 0.0579，断言写了 0.15）与实验室 JSON 省略 nil 键三项，均与本次无关。
+
+# Bass Boost v1.2.1 — 修复真机 / IPA 版本导入音频无反应
+
+本版本只改导入链路，DSP、预设、导出编码与界面视觉不变。版本号 `1.2.1 (4)`，主页右上角显示 **「v1.2.1 · 简体中文」**，装上后可直接确认。
+
+## 修复
+
+- **导入音频在真机上点「打开」没反应、也不报错**（本次重点）：
+  - 选择器改为直接由 UIKit 呈现 `UIDocumentPickerViewController(asCopy: true)`，系统把文件复制进 App 自己的 `Documents/Inbox`，不再依赖 security-scoped URL，iCloud Drive / 微信 / 网盘等第三方 File Provider 里未下载的文件也能导入。
+  - 回调彻底离开 SwiftUI 的 presentation 状态机 —— 之前播放时界面每秒重绘约 20 次，会把这个回调冲掉，表现就是「窗口关了，什么都没发生」。
+  - 空结果不再被静默吞掉，每个文件单独报错并弹出「导入失败：文件名：原因」。
+  - 复制改到后台线程，并用 `NSFileCoordinator` 等待云端文件下载完成；失败再回退为直接读字节写入。
+- **「共享 → 低音增强」**：补上 `onOpenURL`，之前从 Files 或其他 App 共享进来只会启动一个空 App。
+
 # Bass Boost v1.2.0 — 低音增强 · 最大视觉冲程版（简体中文）
 
 本版本是完整简体中文界面版：应用桌面名称、启动后的主页标题、全部页面、预设名称与说明、错误提示、导出/批量流程文案均为中文。主页右上角显示 **「v1.2 · 简体中文」**，安装后可直接确认版本。

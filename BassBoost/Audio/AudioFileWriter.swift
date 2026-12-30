@@ -358,7 +358,7 @@ enum FLACMetadata {
         if let artist = metadata.artist, !artist.isEmpty { comments.append("ARTIST=\(artist)") }
         if let album = metadata.album, !album.isEmpty { comments.append("ALBUM=\(album)") }
         comments.append("COMMENT=Processed with Bass Boost · Maximum Visual Excursion Edition")
-        let vendor = "Bass Boost 1.2.0"
+        let vendor = "Bass Boost 1.2.2"
 
         var commentData = Data()
         let vendorBytes = Data(vendor.utf8)

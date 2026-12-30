@@ -117,7 +117,7 @@ struct BatchView: View {
 
             HStack(spacing: 8) {
                 Button {
-                    studio.showBatchImporter = true
+                    studio.presentImporter(forBatch: true)
                 } label: {
                     Label("添加音频", systemImage: "plus")
                 }
@@ -223,7 +223,7 @@ struct BatchView: View {
                     title: "队列为空",
                     message: "添加 M4A、MP3、WAV、FLAC、AAC、AIFF 或 OGG 文件。文件会复制到应用的 Imports 文件夹，并保留至你从队列中移除为止。",
                     actionTitle: "添加音频文件",
-                    action: { studio.showBatchImporter = true }
+                    action: { studio.presentImporter(forBatch: true) }
                 )
             } else {
                 ForEach(Array(studio.batchItems.enumerated()), id: \.element.id) { index, item in

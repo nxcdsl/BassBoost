@@ -1,19 +1,7 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct RootView: View {
     @EnvironmentObject private var studio: StudioModel
-    @State private var importError: String?
-
-    private var importTypes: [UTType] {
-        var types: [UTType] = [.audio, .mpeg4Audio]
-        for ext in ["m4a", "aac", "mp3", "wav", "flac", "aif", "aiff", "ogg", "oga"] {
-            if let type = UTType(filenameExtension: ext), !types.contains(type) {
-                types.append(type)
-            }
-        }
-        return types
-    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -50,25 +38,6 @@ struct RootView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
-        .fileImporter(
-            isPresented: $studio.showFileImporter,
-            allowedContentTypes: importTypes,
-            allowsMultipleSelection: true
-        ) { result in
-            handleImportResult(result)
-        }
-        .fileImporter(
-            isPresented: $studio.showBatchImporter,
-            allowedContentTypes: importTypes,
-            allowsMultipleSelection: true
-        ) { result in
-            switch result {
-            case .success(let urls):
-                studio.handleBatchURLs(urls)
-            case .failure(let error):
-                studio.alertMessage = "无法打开文件选择器：\(error.localizedDescription)"
-            }
-        }
         .alert(
             "低音增强",
             isPresented: Binding(
@@ -79,15 +48,6 @@ struct RootView: View {
             Button("好", role: .cancel) { studio.alertMessage = nil }
         } message: {
             Text(studio.alertMessage ?? "")
-        }
-    }
-
-    private func handleImportResult(_ result: Result<[URL], Error>) {
-        switch result {
-        case .success(let urls):
-            studio.handleImportedURLs(urls)
-        case .failure(let error):
-            studio.alertMessage = "无法打开文件选择器：\(error.localizedDescription)"
         }
     }
 

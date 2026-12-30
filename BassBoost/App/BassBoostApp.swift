@@ -10,6 +10,9 @@ struct BassBoostApp: App {
                 .environmentObject(studio)
                 .preferredColorScheme(.dark)
                 .tint(BBColor.violet)
+                .onOpenURL { url in
+                    studio.handleOpenURLFromAnotherApp(url)
+                }
         }
     }
 }
