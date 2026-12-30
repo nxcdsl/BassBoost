@@ -15,7 +15,7 @@ struct LabReportRecord: Codable {
     }
 
     let reportVersion: Int = 1
-    let appVersion: String = "1.2.1"
+    let appVersion: String = "1.2.2"
     let id: UUID
     let createdAt: Date
     let presetID: String

@@ -1,3 +1,15 @@
+# Bass Boost v1.2.2 — 修复导出 / 分析报「无法读取音频（Foundation._GenericObjCError 错误 0）」
+
+本版本修掉一个从第一版就存在的读取缺陷，DSP、预设与界面不变。版本号 `1.2.2 (5)`，主页右上角显示 **「v1.2.2 · 简体中文」**。
+
+## 修复
+
+- **导出 / 预览 / 分析整条管线在最后一块数据上抛错**：`AVAudioFile.read(into:frameCount:)` 在当前 iOS 上读到 EOF 时会抛 `Foundation._GenericObjCError`（错误 0）而不是返回 0 帧。所有整文件循环（导出、分析、预览分析）都在读完最后一块后再读一次来判结束，于是必然命中 —— 表现就是点导出立刻红字「无法读取音频：未能完成操作。（Foundation._GenericObjCError 错误 0。）」，分析也一样失败。
+  - 读取器现在按 `length - framePosition` 截断每次请求，绝不越过流尾；`seek` 会重置结束标记。
+  - 对长度是估算值的压缩容器（MP3 等），若在 `length` 之前就遇到同类的 EOF 错误且已成功解出过数据，按流结束处理；首块就失败仍正常报错，不会把坏文件当静音。
+- **导出丢失标签**：`AVURLAsset.commonMetadata` / `.metadata` 同步读取在 iOS 16+ 已废弃并返回空，改为 `await asset.load(...)` 异步加载标题/歌手/专辑/封面/注释。
+- 仓库测试里对应失败（`testHighSampleRateWAVRoundTrip`、`testLongAudioChunkedExport…`、`testM4AExport…`、`testPreviewPair…`、`testWAVAndFLACExport…`、元数据断言）正是这条缺陷的暴露，修复后应转绿。
+
 # Bass Boost v1.2.1 — 修复真机 / IPA 版本导入音频无反应
 
 本版本只改导入链路，DSP、预设、导出编码与界面视觉不变。版本号 `1.2.1 (4)`，主页右上角显示 **「v1.2.1 · 简体中文」**，装上后可直接确认。

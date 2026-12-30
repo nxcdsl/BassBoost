@@ -190,7 +190,7 @@ final class BassBoostAppTests: XCTestCase {
         XCTAssertEqual(sourceTrack.formatLabel, "M4A")
         XCTAssertEqual(sourceTrack.sampleRate, sampleRate, accuracy: 1)
         XCTAssertEqual(sourceTrack.duration, 2.4, accuracy: 0.20)
-        let sourceMeta = AudioMetadataService.extract(from: sourceURL)
+        let sourceMeta = await AudioMetadataService.extract(from: sourceURL)
         XCTAssertEqual(sourceMeta.title, "Bass Boost QA Tonal")
         XCTAssertEqual(sourceMeta.artist, "Bass Boost Test Bench")
         XCTAssertEqual(sourceMeta.album, "Unit Test Sessions")
@@ -225,7 +225,7 @@ final class BassBoostAppTests: XCTestCase {
         XCTAssertTrue(result.after.rmsDBFS.isFinite)
         XCTAssertTrue(result.after.thdEstimatePercent.isFinite)
 
-        let exportedMeta = AudioMetadataService.extract(from: outputURL)
+        let exportedMeta = await AudioMetadataService.extract(from: outputURL)
         XCTAssertEqual(exportedMeta.title, metadata.title)
         XCTAssertEqual(exportedMeta.artist, metadata.artist)
         XCTAssertEqual(exportedMeta.album, metadata.album)
@@ -315,7 +315,7 @@ final class BassBoostAppTests: XCTestCase {
         // primary input format and AVFoundation reliably exposes its commonMetadata.
         let sourceURL = dir.appendingPathComponent("source48.m4a")
         try await writeEncoded(pcm, format: .m4a, sampleRate: sampleRate, bitrate: 128000, to: sourceURL, metadata: metadata)
-        let sourceMeta = AudioMetadataService.extract(from: sourceURL)
+        let sourceMeta = await AudioMetadataService.extract(from: sourceURL)
         XCTAssertEqual(sourceMeta.title, "Lossless Probe", "M4A source title should be extracted before WAV/FLAC export")
 
         let preset = PresetLibrary.preset(id: "sound-party-optimized")

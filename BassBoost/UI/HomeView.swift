@@ -55,7 +55,7 @@ struct HomeView: View {
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 5) {
                 StatusBadge(text: "45 Hz 聚焦", color: BBColor.orange, icon: "scope")
-                Text("v1.2.1 · 简体中文")
+                Text("v1.2.2 · 简体中文")
                     .font(.bbMono(9, weight: .medium))
                     .foregroundStyle(BBColor.textTertiary)
             }

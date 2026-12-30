@@ -123,7 +123,7 @@ enum OfflineAudioService {
         let started = Date()
         let reader = try AudioDecoder.makeReader(url: inputURL)
         defer { reader.close() }
-        let metadata = AudioMetadataService.extract(from: inputURL)
+        let metadata = await AudioMetadataService.extract(from: inputURL)
         let writer = try AudioFileWriter(
             finalURL: outputURL,
             format: format,
